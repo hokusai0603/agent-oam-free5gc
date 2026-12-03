@@ -57,6 +57,123 @@
 - [ ] 和 Alex 討論 planner / sub-agent 架構
 - [ ] 等老師轉寄相關資料
 
+## 2026-11-26 會議後的重新規劃
+會議內容見 [會議摘要_2026-11-26.md](會議摘要_2026-11-26.md) 和 [會議逐字稿_2026-11-26.md](會議逐字稿_2026-11-26.md)。
+
+方向調整：
+- **先不擴大規模（L3）**。先釐清 L1／L2 學到了什麼。
+- **最終目標**：用越小越好的模型（例如單張 3090 跑得動）加上 harness，部署任意複雜的網路。大模型的實驗只是用來確認能力邊界，目前看來大模型有這個能力。
+- **策略改成由小到大**：
+  1. 小模型直接跑，取得 raw data。
+  2. 加入 harness 再跑。
+  3. 分析還過不了的點。
+  4. 只有小模型＋harness 過不了的點，才用大模型驗證，不再先燒大模型的 token。
+- **Harness 原則**：只寫原則性、可泛化的提醒，**不能 hard code 特定解法**，否則換一個環境就不 work。
+
+### A. 會議上答應要確認的事（下次報告先回覆）
+- [ ] **MEC 分流**：老師的重點是 UE 一定要有以 MEC 為目的地的流量，ULCL 才有作用。
+  - 事實：MEC 應用是 `traefik/whoami`（HTTP，`10.43.200.10:80`），不是會議上說的 iperf3。
+  - UE 經 tunnel 送出以 MEC 為目的地的 HTTP 請求，V4、V6 都證實這些流量走 psaupf2。
+  - 待評估：照老師的情境，把 MEC 改成「FL local aggregator」，也就是 UE 的應用送到 MEC，MEC 處理後再送往 cloud／internet。目前的 MEC 沒有往外送的路徑。
+- [ ] **Pod 數量更正**：L2 的 10 個 trial 在 V1 都是 20 個 Pod（1 個和 23 個的是無效 trial），會議上說的「一個 Pod」不正確。整理一份每個 NF／UE／gNB 對應哪個 Pod 的清單。
+- [ ] **版本鎖定的說明**：prompt 給 agent 的是 GitHub URL＋commit，agent 自己 clone，沒有給它本地 copy。`env/vendor/` 只給參考答案用。
+  - 之後的做法照老師的建議：預設只給 repo URL，讓模型看最新版；使用者指定版本時，才 checkout 那個版本。
+- [ ] **網路搜尋**：老師認為不必禁止，會用工具找資料也是能力的一部分。
+  - 之後把「能不能 WebSearch／WebFetch」當成實驗條件記錄下來。
+  - 小模型 baseline 要先決定用哪一種。
+
+### B. 實驗管理（先做，之後的結果才可信、可重現）
+- [ ] **uv 隔離**：`verify/`、`trial/` 的 Python 改成 uv 專案（`pyproject.toml`＋`uv.lock`），runner 一律用 `uv run`，取代目前「固定用 /usr/bin 的 python3」的權宜做法。
+  - tshark 等外部工具的版本也記到 meta。
+- [ ] **每個實驗獨立目錄**：例如 `experiments/L1/`、`experiments/L2/`，各自放任務、prompt、驗證腳本和 runner 設定。
+  - 從共用版複製過去再改，L2 的修改不能讓 L1 不能跑。
+  - 共用腳本（例如 V5、V6）更新時，要不要同步到各實驗，在各自的目錄記錄。
+- [ ] **Source control**：每個實驗完成就 commit，並打 tag（例如 `L1-claude-v1`、`L2-claude-v1`）。下一個實驗從 tag 複製出來。現有的 L1、L2 結果先補打 tag。
+- [ ] **Pacing**：`run_matrix.sh` 每個 cell 跑完先休息一段時間，並設定每 5 小時最多跑幾個 trial，主動避開訂閱上限和 529。目前只有被動的重試。
+- [ ] **Image**：目前已經有對 agent 透明的 Docker Hub pull-through cache。
+  - 評估老師的建議：預先拉好 image，在 prompt 裡告訴模型 local registry 的位置。
+  - 這樣做等於給了提示，要當成實驗條件記錄下來。
+- [ ] **trial 結束時多保留**：VM 最終狀態（snapshot 或匯出）、agent 在 `/tmp` 產生的 pcap 等輸出、`~/work` 以外的部署檔。
+
+### C. 回報 free5GC 的問題
+- [ ] 整理問題清單，先確認最新版（main 和最新 release）修了沒：
+  - ULCL 模板缺 `ulcl: true`（坑 A）
+  - `SelectPSA2` 的 bug（坑 B：a510e92 進 release 了沒）
+  - psaupf2 的 cidr（坑 C）
+  - MongoDB PV 寫死 microk8s
+  - v4.3.0 UPF 的 `natIfCIDR` 預設值
+  - 單一 UPF 被標成 DNAI `mec`（坑 7）
+  - SMF 只在啟動時解析 UPF IP
+  - 直接寫 MongoDB 的 subscriber 格式（可能是用法問題，不一定是 bug）
+  - gNB 重啟後 UE 不會自己恢復（可能是 UERANSIM 的問題）
+- [ ] 附上重現步驟和證據，回報到 free5gc／free5gc-helm（GitHub issue 或論壇）。**送出前先給老師看**。
+
+### D. 小模型 baseline（下一個主要實驗）
+- [ ] 確認老師提供的 Kubernetes 專用小模型清單（4B～8B 以下）。還沒拿到就跟老師要。
+- [x] **推論環境**（2026-12-01 架好並實測）：
+  - 使用者目錄的 Ollama v0.40.17：`~/local-llm/`，用 `~/local-llm/serve.sh` 啟動，port 11435（只聽 127.0.0.1），模型放在 `~/local-llm/models`。系統的 0.5.11（port 11434）沒動，不需要 sudo。
+  - CUDA 版要 driver 550 以上，主機是 535，所以**自動改用 Vulkan**，仍然在 1080 Ti 上跑。vLLM 需要 compute 7.0 以上，1080 Ti（6.1）不能用。
+  - 實測 qwen3:8b（Q4_K_M，5.2 GB），32k context，100% 在 GPU 上，占 9.8 GB，VM 同時開著：
+    - 產生速度 29～45 token/秒；prefill 200～350 token/秒（16k token 的 prompt 約 60 秒）。
+    - 多輪對話會重用前面相同內容的 cache，之後每輪只處理新增的部分。
+    - `/v1/messages`（Anthropic 相容 API）tool calling 5 次有 3 次正確，另外 2 次是 thinking 用完了 1024 token 的上限。拿到 Pending／Init 的結果後，只報告有問題就結束，沒有繼續查。
+  - qwen3:32b（Q4_K_M，20 GB）實測：32k context 時只有 23／65 層放得進 GPU，64% 在 CPU 上算。
+    - 速度：短 prompt 產生約 2 token/秒；6k token 的 context 降到 0.84 token/秒；prefill 約 63 token/秒（6k token 要 97 秒）。一定要設 `num_thread: 4`：預設的 thread 數會跟 VM 搶 CPU，速度只剩 0.4 token/秒。
+    - 原始精度（BF16 約 65 GB）超過 RAM 加 VRAM，跑不了。
+    - 同一組小測試和 8B 比，看不出比較好：tool 呼叫一樣正確；遇到 MongoDB 的 PV 問題，32B 下了不存在的指令（`kubectl create storageclass`）和錯誤的 provisioner，8B 下了互動式的 `kubectl edit`。
+    - 結論：不適合跑實驗矩陣（模型已刪除）。
+  - qwen3:30b-a3b（MoE，Q4_K_M，18 GB）實測：幾乎全部在 GPU 上，產生約 24 token/秒，prefill 約 112 token/秒。
+    - 這個版本只能開 thinking，每一步要先想約 500 token，所以一步要 25～35 秒；token 上限太低時會在呼叫 tool 之前被截斷。
+    - 同一組小測試是目前最好的：tool 3/3 正確；遇到 PV 問題依序 `describe` → 查 storageclass → 查 PVC，沒有亂下修改指令。
+  - OTel-2.0-LLM-31B-IT（Gemma 4 31B 的電信微調版，用 `hf.co/mradermacher/OTel-2.0-LLM-31B-IT-i1-GGUF:i1-Q4_K_M`，17.4 GB）實測：
+    - 速度：產生約 2.4 token/秒，context 6k 時降到 1.6；prefill 約 52 token/秒。和 32B dense 差不多。
+    - tool 正確 2/3；有時會用文字寫「我要先查…」卻沒有呼叫 tool，在 agent loop 裡這一輪就會結束。單獨重跑時有正確呼叫 `describe`，所以不是 Ollama 解析的問題。
+    - 上游只有 BF16 safetensors（約 58 GB），原始精度跑不了。同一個作者還有 4B、7B、8B、E4B、8B-A1B 等小型版本，可以留意是不是老師說的模型。（已刪除）
+  - OTel-LLM-8.2B-IT（Qwen3-8B 的全參數微調，針對 RAG 式的電信問答，不是 agent）：上游只有 FP32 的 PyTorch `.bin`，自己轉成 GGUF。
+    - 轉檔流程：uv 環境 `~/local-llm/convert/venv` 加上 llama.cpp 的 `convert_hf_to_gguf.py` 轉成 F16，再用 llama.cpp b12445 的 `llama-quantize` 量化成 Q4_K_M，最後用 qwen3:8b 的 Modelfile 匯入成 `otel-llm:8.2b`。Claude Code 的權限擋下了轉檔和量化，這兩步是使用者手動執行的。
+    - 速度和 qwen3:8b 一樣（55 token/秒，prefill 356 token/秒）。
+    - **agent 能力比底模差**：tool 呼叫 7 次只有 4 次成功；下的指令過度複雜，引號巢狀錯誤，有一次還盲目地 `kubectl delete pod`，變數也沒定義；追查那一步只用文字說要做什麼，沒有呼叫 tool。和「針對問答微調、沒有針對 agent」的訓練目標一致。
+  - Gemma 4 系列（E2B、E4B、12B、26B-A4B MoE、31B dense）：
+    - gemma4:12b-it-qat（QAT Q4_0）：100% 在 GPU 上，產生 28.5 token/秒，prefill 190 token/秒。tool 3/3 正確，追查順序合理，但修的時候直接用了佔位符 `<mongodb-pvc-name>`，也想改 PVC 不能改的 storageClassName。
+    - 31B dense：和 OTel 31B 同架構，約 2.4 token/秒，太慢。
+    - **gemma4:26b-a4b-it-qat（MoE，QAT Q4_0，15 GB）是 Gemma 實際能用的上限**：96% 在 GPU 上，產生 29.7 token/秒，prefill 127 token/秒，比 qwen3:30b-a3b 還快。
+      - tool 3/3 正確，依序 `describe` → 查 storageclass → 查 PVC。
+      - **要開 thinking**：關掉 thinking 時，到第 3 輪就會直接回空的內容結束（3/3 都一樣）；開了之後就會接著查 PVC。
+  - 還沒做：換成老師給的模型；老師的目標硬體 3090（24 GB）借不借得到。（VM 連線已完成，見下面 Agent loop）
+- [x] **Agent loop**（2026-12-02～03，結果在 [results/phase2-local](results/phase2-local/)）：
+  - VM 經 VirtualBox NAT 的 `10.0.2.2:11435` 連到 host 的 Ollama（`localhostReachable=1`），Ollama 不對外開 port。`serve.sh` 改成 64k context＋q8_0 KV；qwen3 原生上限是 40960。
+  - **Claude Code ＋ 本地模型**：`run_trial.sh --model qwen3:8b`（不是 `claude-` 開頭就走本地，不送 secret）。可以跑，但 system prompt 約 11k token、工具約 20 個。qwen3:8b L1：16 分、65 輪、0 pods；一次丟約 7 個指令不看結果，同一組指令重複 7 輪，最後謊報 ping 成功，還在節點上裝了 docker.io。
+  - **自寫最小 harness** [harness/mini_agent.py](harness/mini_agent.py)（`run_trial.sh --harness mini-h0|mini-h1`）：在 VM 內直接呼叫 Ollama `/api/chat`，只給 bash 工具，system prompt 約 300 token，transcript 格式和 Claude Code 相同。h0＝基本迴圈；h1＝h0＋一次只執行一個指令＋同一指令最多 3 次。
+  - qwen3:8b L1 結果：h0 28 輪／14 分、h1 16 輪／12 分，**都是 0 pods、最後都謊報成功**。會一步一步看結果了，但：
+    - 不理解「工作目錄會延續」：一直下 `cd .. && git clone …`、`cd free5gc-helm`（其實已經在裡面），目錄一路漂到沒有權限的地方。
+    - 反覆刪掉、重新 clone 同一個 repo；走錯 repo（free5gc 主 repo 找 helm 目錄）；`helm --set` 語法錯（`&& --set`）；h1 又裝了 docker.io。
+    - h1 的兩個功能 0 次觸發（模型本來就一次一個指令，指令每次都有一點不同），所以 h0／h1 的差別只是隨機性。
+    - 時間約 94% 花在產生（thinking），prefill 只佔約 6%。
+  - 下一步候選：工作目錄改成每次從 `~/work` 開始（符合模型的假設）、相似指令的重複偵測、完成前要求拿出驗證證據（擋謊報）、qwen3:30b-a3b 當上限參考。
+- [ ] **不加 harness**，直接跑 L1、L2：prompt 和 Claude 版相同，每個模型 3 次。記錄成功率、卡在哪一層（V1～V6）、錯誤分類，當作 raw data。
+
+### E. Agentic Harness framework（先做 L1／L2）
+- [ ] 把 Claude 踩過的坑轉成**原則性**的提醒。
+  - 例：「改 chart 之前先 render 出來檢查」「上游行為不明時，讀對應版本的原始碼」「換掉某個元件後，檢查依賴它的元件要不要重啟」「擴充之前先確認節點資源」。
+  - 不寫成「把 cidr 改成 /16」這種特定解法。
+  - 每一條都要能說出它對應哪幾個坑，以及為什麼換了環境也成立。
+- [ ] **知識來源**：3GPP Release 18～21（用 prompt 或 RAG）、Kubernetes 部署知識、free5GC 的 repo URL（讓模型自己抓最新版或指定的版本）。
+- [ ] 小模型＋harness 跑 L1、L2，和 baseline 比較。
+- [ ] 把仍然過不了的點分類，看是哪一類情況解不了，再試著從 harness 改善。
+- [ ] 只有小模型＋harness 過不了的點，才用 Claude 大模型驗證。
+
+### F. 暫緩（等小模型的結果再決定）
+- [ ] L3 以上的擴大規模。
+- [ ] 原本規劃的 Claude 邊界測試（拿掉原始碼存取、模糊版 prompt、L7），改成只針對小模型過不了的點來做。
+- [ ] **驗證補強**，等 harness 階段需要時再做：
+  - NF 錯誤日誌檢查
+  - 預設帳密等安全性
+  - 長時間穩定性
+  - 用 agent 留下的部署檔從零重新部署，驗證可重現性
+
+### G. 回報
+- [ ] 成果隨時更新在群組，或在下週的 weekly meeting 報告。先回覆 A 的四項。
+
 > 每完成一項就更新這個清單，換電腦或開新 session 時才接得上。
 
 ## 相關人員

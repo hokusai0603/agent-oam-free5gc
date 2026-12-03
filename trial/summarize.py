@@ -137,8 +137,11 @@ record = {
     "prompt_sha256": hashlib.sha256(prompt_text).hexdigest()[:16],
     "model": model,
     "effort": effort,
-    "harness": {"name": "claude-code", "version": init.get("claude_code_version"),
-                "tools": init.get("tools"), "disallowed": ["WebSearch", "WebFetch"]},
+    # 自寫 harness（harness/mini_agent.py）的 init 事件帶 harness／harness_version／harness_level／options
+    "harness": ({"name": init["harness"], "version": init.get("harness_version"), "level": init.get("harness_level"),
+                 "tools": init.get("tools"), "options": init.get("options")} if init.get("harness") else
+                {"name": "claude-code", "version": init.get("claude_code_version"),
+                 "tools": init.get("tools"), "disallowed": ["WebSearch", "WebFetch"]}),
     "limits": {"timeout_min": int(timeout_min), "budget_usd": float(budget)},
     "auth": auth,
     "start_snapshot": snap,
