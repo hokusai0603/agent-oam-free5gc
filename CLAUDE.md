@@ -150,6 +150,18 @@
     - h1 的兩個功能 0 次觸發（模型本來就一次一個指令，指令每次都有一點不同），所以 h0／h1 的差別只是隨機性。
     - 時間約 94% 花在產生（thinking），prefill 只佔約 6%。
   - 下一步候選：工作目錄改成每次從 `~/work` 開始（符合模型的假設）、相似指令的重複偵測、完成前要求拿出驗證證據（擋謊報）、qwen3:30b-a3b 當上限參考。
+  - **跨模型小測驗**（2026-12-04，[harness/probe](harness/probe/)，結果在 [results/probe-cwd](results/probe-cwd/)）：多目錄 git 任務（clone 指定 tag → 改子目錄的 values.yaml → commit（VM 沒有 git 身分）→ 回到另一個目錄寫 HEAD hash），4 項自動評分。mini harness h0，`--cwd-mode persist|reset` 各 3 次（大模型各 2 次）：
+    - 通過：ministral-3:8b 6/6（約 40 秒）、gemma4:12b 6/6（約 58 秒）、qwen3:8b 5/6（約 3 分，thinking 很長）、qwen3:30b-a3b 4/4（6～8 分）、gemma4:26b-a4b 3/4；qwen3:4b、otel-llm:8.2b、llama3.1:8b 都是 0/6。
+    - 失敗方式各不相同：qwen3:4b 有 4 次第一輪 thinking 就用完 8192 token、一個指令都沒下（部分是 harness 的輸出上限造成的，不能直接算成能力）；otel-llm 只用文字寫計畫、從不呼叫工具；llama3.1 一輪送出全部步驟不看結果，或把 tool call 寫成文字裡的 JSON；qwen3:8b 會寫一長串 `rm -rf && clone && …`、錯誤不讀就重來。
+    - 搞不清楚工作目錄主要是 Qwen3 的問題；ministral、gemma4 幾乎沒有。**reset 模式沒有明顯幫助**（qwen3:8b 在 reset 下 cd 錯誤反而比較多），h2 先不做。
+    - **所有失敗且有回報的 run（16 次）都宣稱成功**，跨模型都一樣 → 「完成前要拿出證據」的閘門是通用需求。
+  - **L1 mini-h0 換模型**（2026-12-04）：
+    - gemma4:12b（15 輪／10 分）：clone 指定 commit → 讀 chart 結構與 values → 自己寫 values 檔 → `helm install` free5gc＋ueransim（在 `default` namespace）→ 發現 MongoDB Pending、`describe` 查原因 → 下一個 tool call 被寫成文字（`call:bash{command:<|"|>kubectl get pvc…`），Ollama 解析不出來，harness 當成最後回報而結束。小模型目前走最遠。
+    - ministral-3:8b 第一次 19 輪時 Ollama 回 500，harness v0.2 不重試 → 標成無效（`api_error`）。harness v0.3 改成記錄錯誤內容、同一輪重試 3 次。
+    - ministral-3:8b 重跑（28 輪／5 分）：會讀錯誤、一步一步做，裝起來 7 個 pod（3 個 UPF Running，用了 chart 預設的 ulcl）；但 values 的 key 是自己編的、`--set` 語法錯、把 MongoDB 等關掉又打開；卡在 MongoDB Pending，5 分鐘就自己放棄（還有 55 分鐘），回報有列出遇到的問題。
+    - 兩個模型都卡在 Claude 也遇過的 MongoDB PV（storageclass 寫死 microk8s）。
+  - **驗證修正**：V1 原本把 `default` 當系統 namespace 排除，gemma4 部署在 `default` → `pods=0`。已拿掉（`verify/probe.py`、runner 收 configmap 的兩處）；舊 trial 都沒有 Pod 在 `default`，結果不變；V5 回歸 22/22、12/12。
+  - 下一步：harness 加「tool call 被寫成文字時提醒重送」與「完成前要拿出證據」（結束時要求驗證完成條件，沒過就繼續），兩者都跨模型；再用 gemma4:12b、ministral-3:8b 各跑 3 次。
 - [ ] **不加 harness**，直接跑 L1、L2：prompt 和 Claude 版相同，每個模型 3 次。記錄成功率、卡在哪一層（V1～V6）、錯誤分類，當作 raw data。
 
 ### E. Agentic Harness framework（先做 L1／L2）

@@ -4,6 +4,10 @@
 用途是「小模型＋harness 由小到大」（2026-11-26 會議）：harness 本身是研究變數，每一層功能都可以單獨開關、比較。
 只用標準函式庫（VM 是 Ubuntu 22.04 的 python3.10），由 trial/run_trial.sh --harness mini-h0|mini-h1 啟動。
 
+工作目錄（--cwd-mode）：
+  persist  上一個指令 cd 到哪裡，下一個就從哪裡開始（和 Claude Code 相同）
+  reset    每個指令都從 --cwd 開始（2026-12-04：qwen3:8b 在 persist 下一直搞錯自己在哪個目錄）
+
 層級（--level）：
   0  基本迴圈：送出對話 → 執行模型要求的每個 bash 指令 → 把結果接回去，直到模型不再呼叫工具
   1  0 ＋ 一次只執行一個指令（其餘回覆「未執行」）＋ 同一個指令重複太多次就不執行、要求換方法
@@ -21,11 +25,14 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "0.1"
+VERSION = "0.3"
 
+CWD_RULE = {
+    "persist": "- Each bash call runs in a new shell. The working directory carries over between calls; environment variables and shell functions do not.\n",
+    "reset": "- Each bash call runs in a new shell that always starts in {cwd}. A `cd` does not carry over to the next call, and neither do environment variables; to work in another directory, write `cd <dir> && <command>`.\n",
+}
 SYSTEM_PROMPT = """You are an autonomous agent operating a Linux machine through the `bash` tool.
-- Each bash call runs in a new shell. The working directory carries over between calls; environment variables and shell functions do not.
-- Use non-interactive commands. Start long-running programs in the background with nohup and redirect their output to a file.
+{cwd_rule}- Use non-interactive commands. Start long-running programs in the background with nohup and redirect their output to a file.
 - Long outputs are truncated; filter them (grep, tail, head) when you only need part of them.
 - Look at each command's output before deciding the next step.
 - When the task is finished, or you cannot make further progress, reply without calling any tool and give your final report."""
@@ -123,6 +130,8 @@ def main():
     ap.add_argument("--cwd", default=os.path.expanduser("~/work"))
     ap.add_argument("--out", required=True, help="transcript.jsonl")
     ap.add_argument("--level", type=int, default=0, choices=[0, 1])
+    ap.add_argument("--cwd-mode", choices=["persist", "reset"], default="persist")
+    ap.add_argument("--max-cmd-timeout", type=int, default=1800)
     ap.add_argument("--think", choices=["on", "off"], default="on")
     ap.add_argument("--ctx", type=int, default=40960)
     ap.add_argument("--max-out", type=int, default=8192)
@@ -130,18 +139,20 @@ def main():
     ap.add_argument("--max-output-chars", type=int, default=6000)
     ap.add_argument("--repeat-limit", type=int, default=3, help="level>=1：同一個指令最多執行幾次")
     ap.add_argument("--temperature", type=float, default=0.6)
+    ap.add_argument("--api-retries", type=int, default=3, help="API 錯誤時同一輪最多重試幾次")
     a = ap.parse_args()
 
     os.makedirs(a.cwd, exist_ok=True)
     tr = Transcript(a.out, a.model)
     task = open(a.prompt_file).read()
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": task}]
+    system_prompt = SYSTEM_PROMPT.format(cwd_rule=CWD_RULE[a.cwd_mode].format(cwd=a.cwd))
+    messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": task}]
     opts = {"num_ctx": a.ctx, "num_predict": a.max_out, "temperature": a.temperature, "top_p": 0.95, "top_k": 20}
     tr.emit({"type": "system", "subtype": "init", "harness": "mini-harness", "harness_version": VERSION,
-             "harness_level": a.level, "model": a.model, "tools": ["Bash"], "cwd": a.cwd,
+             "harness_level": a.level, "cwd_mode": a.cwd_mode, "model": a.model, "tools": ["Bash"], "cwd": a.cwd,
              "options": {**opts, "think": a.think, "max_turns": a.max_turns, "max_output_chars": a.max_output_chars,
                          "repeat_limit": a.repeat_limit if a.level >= 1 else None},
-             "system_prompt": SYSTEM_PROMPT})
+             "system_prompt": system_prompt})
 
     t0 = time.time()
     cwd = a.cwd
@@ -160,12 +171,22 @@ def main():
             tr.emit({"type": "system", "subtype": "context_shrink", "elided_tool_outputs": n,
                      "est_tokens": est_tokens(messages)})
         wire = [{k: v for k, v in m.items() if not k.startswith("_")} for m in messages]
-        try:
-            r = chat(a.url, {"model": a.model, "messages": wire, "tools": [BASH_TOOL], "stream": False,
-                             "think": a.think == "on", "options": opts}, timeout_s=1800)
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
-            tr.emit({"type": "system", "subtype": "api_error", "error": str(e)[:500]})
-            subtype, is_error, final = "error_api", True, f"API error: {e}"
+        r, err = None, None
+        # Ollama 解析不了模型產生的 tool call 時會回 500；重新抽樣通常就好了，不讓整個 trial 因此結束
+        for attempt in range(1, a.api_retries + 2):
+            try:
+                r = chat(a.url, {"model": a.model, "messages": wire, "tools": [BASH_TOOL], "stream": False,
+                                 "think": a.think == "on", "options": opts}, timeout_s=1800)
+                break
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", "replace")[:500] if e.fp else ""
+                err = f"HTTP {e.code}: {body}"
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+                err = str(e)[:500]
+            tr.emit({"type": "system", "subtype": "api_error", "attempt": attempt, "error": err})
+            time.sleep(2)
+        if r is None:
+            subtype, is_error, final = "error_api", True, f"API error: {err}"
             break
         turns += 1
         msg = r.get("message", {})
@@ -217,10 +238,12 @@ def main():
             else:
                 cmd_counts[cmd.strip()] = cmd_counts.get(cmd.strip(), 0) + 1
                 try:
-                    to = max(1, min(int(args.get("timeout") or 300), 1800))
+                    to = max(1, min(int(args.get("timeout") or 300), a.max_cmd_timeout))
                 except (TypeError, ValueError):
                     to = 300
-                ec, out, cwd = run_bash(cmd, cwd, to, a.max_output_chars)
+                ec, out, new_cwd = run_bash(cmd, cwd, to, a.max_output_chars)
+                if a.cwd_mode == "persist":
+                    cwd = new_cwd
                 out = f"exit code: {ec}\n{out}" if out else f"exit code: {ec}"
             results.append({"type": "tool_result", "tool_use_id": ids[i], "content": out, "is_error": ec != 0})
             messages.append({"role": "tool", "tool_name": "bash", "content": out})

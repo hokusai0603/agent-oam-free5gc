@@ -146,6 +146,9 @@ effort_arg="--effort $EFFORT"; [ "$EFFORT" = none ] && effort_arg=""
 
 # ---- 3. 在 VM 內背景執行 agent（ssh 斷線也不會中斷）----
 if [ "$HARNESS" != claude-code ]; then
+# 有 thinking 能力的模型就開（Gemma 4 關掉會中途停住），沒有的（ministral、llama3.1）開了 Ollama 會拒絕
+think=$(curl -s 127.0.0.1:11435/api/show -d "{\"model\":\"$MODEL\"}" | python3 -I -c 'import json,sys; print("on" if "thinking" in json.load(sys.stdin).get("capabilities",[]) else "off")')
+log "mini harness: think=$think"
 (cd "$envdir" && vagrant ssh oam-node1 -c 'cat > ~/trial/mini_agent.py' < "$root/harness/mini_agent.py" 2>/dev/null)
 cp "$root/harness/mini_agent.py" "$out/mini_agent.py"
 cat > "$out/agent-cmd.sh" <<EOF
@@ -155,7 +158,7 @@ cd ~/work
 rm -f ~/trial/auth.env
 date +%s > ~/trial/start
 timeout ${TIMEOUT_MIN}m python3 -I ~/trial/mini_agent.py --model $MODEL --url $LLM_URL \\
-  --level ${HARNESS#mini-h} --ctx ${OAM_LLM_CTX:-40960} --max-out ${OAM_LLM_MAX_OUT:-8192} \\
+  --level ${HARNESS#mini-h} --think $think --ctx ${OAM_LLM_CTX:-40960} --max-out ${OAM_LLM_MAX_OUT:-8192} \\
   --prompt-file ~/trial/prompt.md --cwd ~/work --out ~/trial/transcript.jsonl \\
   2> ~/trial/stderr.log
 echo \$? > ~/trial/exit_code
@@ -208,8 +211,8 @@ redact() { python3 -I -c 'import sys; k=sys.argv[1]; d=sys.stdin.read(); sys.std
 vm 'echo "start=$(cat ~/trial/start 2>/dev/null) end=$(cat ~/trial/end 2>/dev/null)"' > "$out/agent-times.txt"
 # agent 產生的檔案與叢集狀態（之後人工分析用）
 (cd "$envdir" && vagrant ssh oam-node1 -c 'tar -C ~ -czf - work 2>/dev/null' 2>/dev/null) > "$out/work.tgz" || true
-{ vm 'helm list -A; echo; kubectl get all -A -o wide; echo; kubectl get configmap -A --no-headers | grep -vE "^(kube-system|kube-public|kube-node-lease|default) "' || true; } | redact > "$out/cluster-state.txt"
-{ vm 'for ns in $(kubectl get ns -o name | sed "s#namespace/##" | grep -vE "^(kube-system|kube-public|kube-node-lease|default)$"); do kubectl -n $ns get configmap -o yaml; done' || true; } | redact > "$out/configmaps.yaml"
+{ vm 'helm list -A; echo; kubectl get all -A -o wide; echo; kubectl get configmap -A --no-headers | grep -vE "^(kube-system|kube-public|kube-node-lease) "' || true; } | redact > "$out/cluster-state.txt"
+{ vm 'for ns in $(kubectl get ns -o name | sed "s#namespace/##" | grep -vE "^(kube-system|kube-public|kube-node-lease)$"); do kubectl -n $ns get configmap -o yaml; done' || true; } | redact > "$out/configmaps.yaml"
 vm 'sudo tail -n 300 /var/log/syslog 2>/dev/null | grep -iE "gtp5g|upf" | tail -50' > "$out/vm-syslog-gtp.txt" || true
 
 [ -n "$setup_files" ] && setup_snapshot > "$out/setup-after.txt"

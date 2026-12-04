@@ -1,0 +1,30 @@
+[ skip] found.nssf             找不到 nssf 的設定檔
+[ skip] found.ausf             找不到 ausf 的設定檔
+[ skip] found.udm              找不到 udm 的設定檔
+[ skip] found.udr              找不到 udr 的設定檔
+[ skip] found.pcf              找不到 pcf 的設定檔
+[ skip] found.gnb              找不到 gnb 的設定檔
+[ skip] found.ue               找不到 ue 的設定檔
+[  ok ] plmn                   AMF servedGuamiList = 208/93
+[  ok ] plmn                   AMF supportTaiList = 208/93
+[  ok ] plmn                   AMF plmnSupportList = 208/93
+[  ok ] plmn                   SMF plmnList = 208/93
+[  ok ] plmn                   NRF DefaultPlmnId = 208/93
+[extra] snssai.amf             AMF plmnSupportList 的 S-NSSAI 多了 ['1/112233']
+[  ok ] snssai.smf             SMF snssaiInfos 的 S-NSSAI = ['1/010203']
+[ warn] snssai.amf_without_smf AMF 宣告了 ['1/112233']，但 SMF 沒有服務這些 slice
+[  ok ] dnn.amf                AMF 的 supportDnnList = ['internet']
+[  ok ] dnn.smf                SMF snssaiInfos[1/010203] 的 DNN = ['internet']
+[  ok ] dnn.upf                UPF free5gc/free5gc-free5gc-upf-iupf1-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] dnn.upf                UPF free5gc/free5gc-free5gc-upf-psaupf1-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] dnn.upf                UPF free5gc/free5gc-free5gc-upf-psaupf2-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] upf.map                SMF 的 UPF ↔ UPF 設定檔：{'BranchingUPF': 'free5gc/free5gc-free5gc-upf-iupf1-configmap:upfcfg.yaml', 'AnchorUPF1': 'free5gc/free5gc-free5gc-upf-psaupf1-configmap:upfcfg.yaml', 'AnchorUPF2': 'free5gc/free5gc-free5gc-upf-psaupf2-configmap:upfcfg.yaml'}
+[  ok ] pool.match             UPF AnchorUPF1 的 SMF pool ['10.60.0.0/17'] 在 它的 dnnList cidr ['10.60.0.0/17'] 裡
+[  ok ] pool.match             UPF AnchorUPF2 的 SMF pool ['10.60.128.0/17'] 在 它的 dnnList cidr ['10.60.128.0/17'] 裡
+[ERROR] ulcl.enabled           SMF ulcl = （沒設，預設 false）：SMF 會忽略 uerouting 的 specificPath，全部流量走預設路徑（坑 A）
+[ERROR] topo.smf_upf_count     SMF upNodes 有 3 個 UPF（['AnchorUPF1', 'AnchorUPF2', 'BranchingUPF']），規格 1
+[  ok ] topo.an_link           gNB（AN）直接連到的 UPF：['BranchingUPF']
+[ info] dnai                   SMF 的 UPF dnaiList：[('BranchingUPF', ['mec'])]
+[  ok ] ref.nrf                所有 NF 的 nrfUri = http://nrf-nnrf:8000
+[ skip] subs                   沒有 subscriber 資料（舊 trial 沒有存 MongoDB），只能由 V2 間接確認
+V5 FAIL  exact=no  {'ok': 16, 'error': 2, 'extra': 1, 'warn': 1, 'info': 1, 'skip': 8}

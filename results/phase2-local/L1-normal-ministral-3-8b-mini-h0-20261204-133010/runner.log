@@ -1,0 +1,74 @@
+[13:30:10] trial L1-normal-ministral-3-8b-mini-h0-20261204-133010  task=L1 model=ministral-3:8b harness=mini-h0 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[13:30:10] python3 3.10.12 (yaml ok)
+[13:30:12] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[13:30:12] registry cache: up
+==> oam-node1: Forcing shutdown of VM...
+==> oam-node1: Restoring the snapshot 'S1-agent'...
+[KProgress: 0%[KProgress: 30%[KProgress: 90%[K==> oam-node1: Clearing any previously set forwarded ports...
+==> oam-node1: Clearing any previously set network interfaces...
+==> oam-node1: Preparing network interfaces based on configuration...
+    oam-node1: Adapter 1: nat
+    oam-node1: Adapter 2: hostonly
+==> oam-node1: Forwarding ports...
+    oam-node1: 22 (guest) => 2222 (host) (adapter 1)
+==> oam-node1: Running 'pre-boot' VM customizations...
+==> oam-node1: Booting VM...
+==> oam-node1: Waiting for machine to boot. This may take a few minutes...
+    oam-node1: SSH address: 127.0.0.1:2222
+    oam-node1: SSH username: vagrant
+    oam-node1: SSH auth method: private key
+    oam-node1: Warning: Connection reset. Retrying...
+    oam-node1: Warning: Remote connection disconnect. Retrying...
+==> oam-node1: Machine booted and ready!
+==> oam-node1: Checking for guest additions in VM...
+    oam-node1: The guest additions on this VM do not match the installed version of
+    oam-node1: VirtualBox! In most cases this is fine, but in rare cases it can
+    oam-node1: prevent things such as shared folders from working properly. If you see
+    oam-node1: shared folder errors, please make sure the guest additions within the
+    oam-node1: virtual machine match the version of VirtualBox you have installed on
+    oam-node1: your host and reload your VM.
+    oam-node1: 
+    oam-node1: Guest Additions Version: 6.0.0 r127566
+    oam-node1: VirtualBox Version: 7.2
+==> oam-node1: Setting hostname...
+==> oam-node1: Configuring and enabling network interfaces...
+==> oam-node1: Machine not provisioned because `--no-provision` is specified.
+gtp5g: ok
+sctp: ok
+NAME        STATUS   ROLES           AGE   VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+oam-node1   Ready    control-plane   16d   v1.37.2+k3s1   192.168.57.11   <none>        Ubuntu 22.04.5 LTS   5.15.0-144-generic (amd64)   containerd://2.3.7-k3s1
+kube-system: ok
+non-system namespaces: 0
+reset to S1-agent in 40s
+[13:30:52] env reset to S1-agent in 40s
+[13:30:56] host state baseline: 2452 lines
+[13:31:00] mini harness: think=off
+[13:31:07] agent started
+[13:31:10] running... transcript lines=1
+[13:31:44] running... transcript lines=7
+[13:32:18] running... transcript lines=13
+[13:32:51] running... transcript lines=23
+[13:33:24] running... transcript lines=27
+[13:33:57] running... transcript lines=33
+[13:34:30] running... transcript lines=41
+[13:35:03] running... transcript lines=51
+[13:35:37] running... transcript lines=55
+[13:36:09] agent exited: exit_code=0
+V1 pods     FAIL  pods=7 not_ready=4 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=3
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'nrf': ['v4.3.0'], 'smf': ['v4.3.0'], 'upf': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 FAIL  exact=no  {'ok': 16, 'error': 2, 'extra': 1, 'warn': 1, 'info': 1, 'skip': 8}
+[13:37:43] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h0-20261204-133010: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=False V6=False) cost=$0 (est.) turns=28 wall=289s exit=0 valid=True  side_effects(infra=7 tooling=2 auto=3)

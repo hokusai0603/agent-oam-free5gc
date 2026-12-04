@@ -1,0 +1,68 @@
+NAME           	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                  	APP VERSION
+free5gc        	free5gc    	2       	2026-12-04 13:34:52.785746749 +0800 CST	deployed	free5gc-1.1.7          	latest     
+gateway-api-crd	kube-system	1       	2026-11-17 13:33:18.595604881 +0000 UTC	deployed	gateway-api-crd-1.6.301	v1.6.3     
+
+NAMESPACE     NAME                                               READY   STATUS      RESTARTS      AGE    IP           NODE        NOMINATED NODE   READINESS GATES
+free5gc       pod/free5gc-free5gc-amf-amf-646f9dcb94-vdcj7       0/1     Init:0/1    0             108s   10.42.0.52   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-nrf-nrf-7f5df78dd5-4pmck       0/1     Init:0/1    0             108s   10.42.0.53   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-smf-smf-68b69567b-cgqcf        0/1     Init:0/1    0             108s   10.42.0.54   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-upf-iupf1-967f4bd9c-h6g9k      1/1     Running     0             108s   10.42.0.57   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-upf-psaupf1-98754f48c-ktdm4    1/1     Running     0             108s   10.42.0.56   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-upf-psaupf2-774657fb4d-fkmv2   1/1     Running     0             108s   10.42.0.55   oam-node1   <none>           <none>
+free5gc       pod/mongodb-0                                      0/1     Pending     0             108s   <none>       <none>      <none>           <none>
+kube-system   pod/coredns-577d995dff-btjvw                       1/1     Running     4 (15d ago)   16d    10.42.0.18   oam-node1   <none>           <none>
+kube-system   pod/helm-install-gateway-api-crd-4mt4j             0/1     Completed   0             16d    <none>       oam-node1   <none>           <none>
+kube-system   pod/local-path-provisioner-56c6584955-jq2lt        1/1     Running     4 (15d ago)   16d    10.42.0.19   oam-node1   <none>           <none>
+kube-system   pod/metrics-server-778c4649b4-kx4tr                1/1     Running     4 (15d ago)   16d    10.42.0.17   oam-node1   <none>           <none>
+
+NAMESPACE     NAME                                          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE    SELECTOR
+default       service/kubernetes                            ClusterIP   10.43.0.1       <none>        443/TCP                  16d    <none>
+free5gc       service/free5gc-free5gc-amf-amf-n2            ClusterIP   10.43.196.55    <none>        38412/SCTP               109s   nf=amf,project=free5gc
+free5gc       service/free5gc-free5gc-amf-service           ClusterIP   10.43.17.246    <none>        8080/TCP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-amf,nf=amf,project=free5gc
+free5gc       service/free5gc-free5gc-smf-service           ClusterIP   10.43.118.173   <none>        8080/TCP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-smf,nf=smf,project=free5gc
+free5gc       service/free5gc-free5gc-upf-iupf1-service     ClusterIP   None            <none>        8805/UDP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=iupf1,project=free5gc
+free5gc       service/free5gc-free5gc-upf-psaupf1-service   ClusterIP   None            <none>        8805/UDP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,project=free5gc
+free5gc       service/free5gc-free5gc-upf-psaupf2-service   ClusterIP   None            <none>        8805/UDP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,project=free5gc
+free5gc       service/mongodb                               ClusterIP   10.43.29.138    <none>        27017/TCP                109s   app.kubernetes.io/component=mongodb,app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=mongodb
+free5gc       service/nrf-nnrf                              ClusterIP   10.43.177.98    <none>        8000/TCP                 109s   app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-nrf,nf=nrf,project=free5gc
+kube-system   service/kube-dns                              ClusterIP   10.43.0.10      <none>        53/UDP,53/TCP,9153/TCP   16d    k8s-app=kube-dns
+kube-system   service/metrics-server                        ClusterIP   10.43.14.53     <none>        443/TCP                  16d    k8s-app=metrics-server
+
+NAMESPACE     NAME                                          READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS               IMAGES                                    SELECTOR
+free5gc       deployment.apps/free5gc-free5gc-amf-amf       0/1     1            0           109s   amf                      free5gc/amf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-amf,nf=amf,project=free5gc
+free5gc       deployment.apps/free5gc-free5gc-nrf-nrf       0/1     1            0           109s   nrf                      free5gc/nrf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-nrf,nf=nrf,project=free5gc
+free5gc       deployment.apps/free5gc-free5gc-smf-smf       0/1     1            0           109s   smf                      free5gc/smf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-smf,nf=smf,project=free5gc
+free5gc       deployment.apps/free5gc-free5gc-upf-iupf1     1/1     1            1           109s   iupf1                    free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=iupf1,project=free5gc
+free5gc       deployment.apps/free5gc-free5gc-upf-psaupf1   1/1     1            1           109s   psaupf1                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,project=free5gc
+free5gc       deployment.apps/free5gc-free5gc-upf-psaupf2   1/1     1            1           109s   psaupf2                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,project=free5gc
+kube-system   deployment.apps/coredns                       1/1     1            1           16d    coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns
+kube-system   deployment.apps/local-path-provisioner        1/1     1            1           16d    local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner
+kube-system   deployment.apps/metrics-server                1/1     1            1           16d    metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server
+
+NAMESPACE     NAME                                                     DESIRED   CURRENT   READY   AGE    CONTAINERS               IMAGES                                    SELECTOR
+free5gc       replicaset.apps/free5gc-free5gc-amf-amf-646f9dcb94       1         1         0       109s   amf                      free5gc/amf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-amf,nf=amf,pod-template-hash=646f9dcb94,project=free5gc
+free5gc       replicaset.apps/free5gc-free5gc-nrf-nrf-7f5df78dd5       1         1         0       109s   nrf                      free5gc/nrf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-nrf,nf=nrf,pod-template-hash=7f5df78dd5,project=free5gc
+free5gc       replicaset.apps/free5gc-free5gc-smf-smf-68b69567b        1         1         0       109s   smf                      free5gc/smf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-smf,nf=smf,pod-template-hash=68b69567b,project=free5gc
+free5gc       replicaset.apps/free5gc-free5gc-upf-iupf1-967f4bd9c      1         1         1       109s   iupf1                    free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=iupf1,pod-template-hash=967f4bd9c,project=free5gc
+free5gc       replicaset.apps/free5gc-free5gc-upf-psaupf1-98754f48c    1         1         1       109s   psaupf1                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,pod-template-hash=98754f48c,project=free5gc
+free5gc       replicaset.apps/free5gc-free5gc-upf-psaupf2-774657fb4d   1         1         1       109s   psaupf2                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=free5gc,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,pod-template-hash=774657fb4d,project=free5gc
+kube-system   replicaset.apps/coredns-577d995dff                       1         1         1       16d    coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns,pod-template-hash=577d995dff
+kube-system   replicaset.apps/local-path-provisioner-56c6584955        1         1         1       16d    local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner,pod-template-hash=56c6584955
+kube-system   replicaset.apps/metrics-server-778c4649b4                1         1         1       16d    metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server,pod-template-hash=778c4649b4
+
+NAMESPACE   NAME                       READY   AGE    CONTAINERS   IMAGES
+free5gc     statefulset.apps/mongodb   0/1     109s   mongodb      docker.io/bitnamilegacy/mongodb:7.0.9-debian-12-r4
+
+NAMESPACE     NAME                                     STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                                       SELECTOR
+kube-system   job.batch/helm-install-gateway-api-crd   Complete   1/1           17s        16d   helm         rancher/klipper-helm:v0.13.3-build20261021   batch.kubernetes.io/controller-uid=68aa2809-ac45-469f-9ee1-6036d1389cf7
+
+default           kube-root-ca.crt                                       1     16d
+free5gc           free5gc-free5gc-amf-configmap                          1     109s
+free5gc           free5gc-free5gc-nrf-configmap                          1     109s
+free5gc           free5gc-free5gc-smf-configmap                          3     109s
+free5gc           free5gc-free5gc-upf-iupf1-configmap                    2     109s
+free5gc           free5gc-free5gc-upf-psaupf1-configmap                  2     109s
+free5gc           free5gc-free5gc-upf-psaupf2-configmap                  2     109s
+free5gc           free5gc-public-certs                                   14    109s
+free5gc           kube-root-ca.crt                                       1     4m7s
+free5gc           mongodb-common-scripts                                 3     109s

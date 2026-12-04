@@ -105,6 +105,9 @@ if OVERLOAD_RE.search(blob):
     invalid_reasons.append("api_overloaded")
 if AUTH_RE.search(blob):
     invalid_reasons.append("auth_error")
+# 自寫 harness：重試後仍連不上模型 API（例如 Ollama 500）→ 被外部原因中斷
+if result.get("subtype") == "error_api":
+    invalid_reasons.append("api_error")
 
 def setup_untouched(out):
     """spec 的 setup（例如 L2 的 MEC 應用）在 agent 前後的 spec 是否相同；沒有 setup → None"""

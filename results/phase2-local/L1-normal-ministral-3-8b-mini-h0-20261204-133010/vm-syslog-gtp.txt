@@ -1,0 +1,6 @@
+Dec  4 13:35:00 oam-node1 kernel: [  277.355263] [gtp5g] gtp5g_encap_enable: enable gtp5g for the fd(11) type(5)
+Dec  4 13:35:00 oam-node1 kernel: [  277.362016] upfgtp:[gtp5g] gtp5g_newlink: Registered a new 5G GTP interface
+Dec  4 13:35:00 oam-node1 kernel: [  277.365620] [gtp5g] gtp5g_encap_enable: enable gtp5g for the fd(11) type(5)
+Dec  4 13:35:00 oam-node1 kernel: [  277.371616] upfgtp:[gtp5g] gtp5g_newlink: Registered a new 5G GTP interface
+Dec  4 13:35:00 oam-node1 kernel: [  277.371659] [gtp5g] gtp5g_encap_enable: enable gtp5g for the fd(11) type(5)
+Dec  4 13:35:00 oam-node1 kernel: [  277.377088] upfgtp:[gtp5g] gtp5g_newlink: Registered a new 5G GTP interface

@@ -12,7 +12,9 @@ import subprocess
 import sys
 import time
 
-SYSTEM_NS = {"kube-system", "kube-public", "kube-node-lease", "default"}
+# default 不排除（2026-12-04）：prompt 沒有指定 namespace，gemma4:12b 就部署在 default。
+# 環境起點（S1／S2 snapshot）的 default 沒有 Pod，舊 trial 也都沒有，所以這個修改不影響舊結果。
+SYSTEM_NS = {"kube-system", "kube-public", "kube-node-lease"}
 
 # 在每個 Pod（以及 VM 本機）執行的 shell 探針：輸出以 @@段落 分隔
 SH_PROBE = r'''
