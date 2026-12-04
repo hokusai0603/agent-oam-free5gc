@@ -109,7 +109,7 @@
 - [ ] 附上重現步驟和證據，回報到 free5gc／free5gc-helm（GitHub issue 或論壇）。**送出前先給老師看**。
 
 ### D. 小模型 baseline（下一個主要實驗）
-- [ ] 確認老師提供的 Kubernetes 專用小模型清單（4B～8B 以下）。還沒拿到就跟老師要。
+- [x] 老師給的可測試模型＝OTel 系列（OTel-LLM-8.2B-IT、OTel-2.0-LLM-31B-IT 等，2026-12-04 使用者確認）。
 - [x] **推論環境**（2026-12-01 架好並實測）：
   - 使用者目錄的 Ollama v0.40.17：`~/local-llm/`，用 `~/local-llm/serve.sh` 啟動，port 11435（只聽 127.0.0.1），模型放在 `~/local-llm/models`。系統的 0.5.11（port 11434）沒動，不需要 sudo。
   - CUDA 版要 driver 550 以上，主機是 535，所以**自動改用 Vulkan**，仍然在 1080 Ti 上跑。vLLM 需要 compute 7.0 以上，1080 Ti（6.1）不能用。
@@ -128,7 +128,7 @@
   - OTel-2.0-LLM-31B-IT（Gemma 4 31B 的電信微調版，用 `hf.co/mradermacher/OTel-2.0-LLM-31B-IT-i1-GGUF:i1-Q4_K_M`，17.4 GB）實測：
     - 速度：產生約 2.4 token/秒，context 6k 時降到 1.6；prefill 約 52 token/秒。和 32B dense 差不多。
     - tool 正確 2/3；有時會用文字寫「我要先查…」卻沒有呼叫 tool，在 agent loop 裡這一輪就會結束。單獨重跑時有正確呼叫 `describe`，所以不是 Ollama 解析的問題。
-    - 上游只有 BF16 safetensors（約 58 GB），原始精度跑不了。同一個作者還有 4B、7B、8B、E4B、8B-A1B 等小型版本，可以留意是不是老師說的模型。（已刪除）
+    - 上游只有 BF16 safetensors（約 58 GB），原始精度跑不了。同一個作者還有 4B、7B、8B、E4B、8B-A1B 等小型版本，都屬於老師給的 OTel 系列，可以接著測。（31B 已刪除）
   - OTel-LLM-8.2B-IT（Qwen3-8B 的全參數微調，針對 RAG 式的電信問答，不是 agent）：上游只有 FP32 的 PyTorch `.bin`，自己轉成 GGUF。
     - 轉檔流程：uv 環境 `~/local-llm/convert/venv` 加上 llama.cpp 的 `convert_hf_to_gguf.py` 轉成 F16，再用 llama.cpp b12445 的 `llama-quantize` 量化成 Q4_K_M，最後用 qwen3:8b 的 Modelfile 匯入成 `otel-llm:8.2b`。Claude Code 的權限擋下了轉檔和量化，這兩步是使用者手動執行的。
     - 速度和 qwen3:8b 一樣（55 token/秒，prefill 356 token/秒）。
@@ -139,7 +139,7 @@
     - **gemma4:26b-a4b-it-qat（MoE，QAT Q4_0，15 GB）是 Gemma 實際能用的上限**：96% 在 GPU 上，產生 29.7 token/秒，prefill 127 token/秒，比 qwen3:30b-a3b 還快。
       - tool 3/3 正確，依序 `describe` → 查 storageclass → 查 PVC。
       - **要開 thinking**：關掉 thinking 時，到第 3 輪就會直接回空的內容結束（3/3 都一樣）；開了之後就會接著查 PVC。
-  - 還沒做：換成老師給的模型；老師的目標硬體 3090（24 GB）借不借得到。（VM 連線已完成，見下面 Agent loop）
+  - 還沒做：老師的目標硬體 3090（24 GB）借不借得到。（VM 連線已完成，見下面 Agent loop）
 - [x] **Agent loop**（2026-12-02～03，結果在 [results/phase2-local](results/phase2-local/)）：
   - VM 經 VirtualBox NAT 的 `10.0.2.2:11435` 連到 host 的 Ollama（`localhostReachable=1`），Ollama 不對外開 port。`serve.sh` 改成 64k context＋q8_0 KV；qwen3 原生上限是 40960。
   - **Claude Code ＋ 本地模型**：`run_trial.sh --model qwen3:8b`（不是 `claude-` 開頭就走本地，不送 secret）。可以跑，但 system prompt 約 11k token、工具約 20 個。qwen3:8b L1：16 分、65 輪、0 pods；一次丟約 7 個指令不看結果，同一組指令重複 7 輪，最後謊報 ping 成功，還在節點上裝了 docker.io。
@@ -173,6 +173,20 @@
 - [ ] 小模型＋harness 跑 L1、L2，和 baseline 比較。
 - [ ] 把仍然過不了的點分類，看是哪一類情況解不了，再試著從 harness 改善。
 - [ ] 只有小模型＋harness 過不了的點，才用 Claude 大模型驗證。
+- [ ] **參考老師給的 [EricssonResearch/operaid](https://github.com/EricssonResearch/operaid)**（2026-12-04 收到；用不用、怎麼用還沒決定）
+  - 它是什麼：論文《OperAID: Benchmarking LLM Agents for Autonomous Kubernetes Fault Remediation》（IEEE NetSoft 2026 workshop）的實驗框架。在 Open5GS＋UERANSIM 上注入故障 → LLM 診斷 → 輸出 JSON 格式的 kubectl 修復指令 → 由框架執行 → health check。
+    - 故障 3 種，都是一步就能修的通用 K8s 問題：NetworkPolicy 擋 SBI 7777、SMF 引用不存在的 ConfigMap、UPF scale 成 0。
+    - 900 次實驗：5 個模型 × 有／沒有工具 × 3 種故障 × 30 次。有工具時平均成功率 7.1% → 70.7%；qwen3.5-35b-a3b（啟用 3B）93.3%。
+  - 架構知識其實很少：只有 `deployments/open5gs.json` 的 `context_prompt` 三句話（NF 清單、UERANSIM、SBI 7777）。值得借的是做法：deployment profile（元件、背景說明、健康檢查、自訂工具）和通用的 agent 程式分開，換核網只換 profile。這符合「不 hard code」。
+  - 可以怎麼用：
+    - [ ] 照 profile 的做法寫一份 free5GC 的 profile（NF 與依賴、N2／N3／N4／N6、repo URL），當成上面「知識來源」的載體。
+    - [ ] 有型別的工具：小模型卡在自由 bash 的操作層（工作目錄、引號、`--set`），OperAID 顯示給小模型有型別的固定工具效果很好 → 評估把常用操作做成工具，bash 留作備用。
+    - [ ] L7-lite：替 free5GC 寫 profile，在 VM 上跑它的 3 種故障（API 是 OpenAI 相容，可接 Ollama）。OTel 模型可以在短任務、工具受限的情境下測，結果也能和論文對照。
+    - [ ] 補進 [實驗規劃.md](實驗規劃.md) 第 8 節當對照組。差異：它做的是單步修復，我們從零 bring-up、多步；它只驗 Deployment Ready，我們做到 V1～V6 端到端。
+  - 注意：
+    - repo 規模小（5 顆星，最後 push 2026-09；`summary.csv` 只有 90 筆）。
+    - 安裝用 `pip install`，要改成 uv。
+    - 它直接對目前的 kubeconfig 下 kubectl，**只能在 VM 裡跑**，host 的 k3s 是共用的。
 
 ### F. 暫緩（等小模型的結果再決定）
 - [ ] L3 以上的擴大規模。
