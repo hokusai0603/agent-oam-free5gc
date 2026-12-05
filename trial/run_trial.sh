@@ -15,7 +15,8 @@
 #   OAM_LLM_MAX_OUT   單次輸出上限（預設 8192）
 #   --effort none     不傳 --effort
 #
-# 自寫的最小 harness（2026-12-03，harness/mini_agent.py）：--harness mini-h0 | mini-h1，只能配本地模型。
+# 自寫的最小 harness（2026-12-03，harness/mini_agent.py）：--harness mini-h0 | mini-h1 | mini-h2 | mini-h3，只能配本地模型。
+#   OAM_REVIEWER      mini-h3 的審查模型（預設 qwen3:30b-a3b）；thinking 依模型能力自動開關
 # harness 在 VM 內執行、直接呼叫 Ollama /api/chat，只給 bash 工具；--effort 不適用（記成 none）。
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -42,7 +43,7 @@ prompt_file="$root/tasks/$TASK/prompt-$PROMPT.md"
 snap=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["start_snapshot"])' "$spec")
 case "$HARNESS" in
   claude-code) tag=$EFFORT ;;
-  mini-h[01]) case "$MODEL" in claude-*) echo "--harness $HARNESS needs a local model" >&2; exit 1 ;; esac
+  mini-h[0123]) case "$MODEL" in claude-*) echo "--harness $HARNESS needs a local model" >&2; exit 1 ;; esac
               EFFORT=none tag=$HARNESS ;;
   *) echo "unknown --harness $HARNESS" >&2; exit 1 ;;
 esac
@@ -149,6 +150,15 @@ if [ "$HARNESS" != claude-code ]; then
 # 有 thinking 能力的模型就開（Gemma 4 關掉會中途停住），沒有的（ministral、llama3.1）開了 Ollama 會拒絕
 think=$(curl -s 127.0.0.1:11435/api/show -d "{\"model\":\"$MODEL\"}" | python3 -I -c 'import json,sys; print("on" if "thinking" in json.load(sys.stdin).get("capabilities",[]) else "off")')
 log "mini harness: think=$think"
+review_args="" REVIEW_EXTRA_MIN=0
+if [ "$HARNESS" = mini-h3 ]; then
+  REVIEWER=${OAM_REVIEWER:-qwen3:30b-a3b}
+  rthink=$(curl -s 127.0.0.1:11435/api/show -d "{\"model\":\"$REVIEWER\"}" | python3 -I -c 'import json,sys; print("on" if "thinking" in json.load(sys.stdin).get("capabilities",[]) else "off")')
+  review_args="--reviewer-model $REVIEWER --reviewer-think $rthink"
+  # agent 的預算（--time-budget-min）由 harness 執行、不含審查；硬上限多給審查用的時間（最多 3 次 × 15 分）
+  REVIEW_EXTRA_MIN=${OAM_REVIEW_EXTRA_MIN:-45}
+  log "reviewer: $REVIEWER think=$rthink"
+fi
 (cd "$envdir" && vagrant ssh oam-node1 -c 'cat > ~/trial/mini_agent.py' < "$root/harness/mini_agent.py" 2>/dev/null)
 cp "$root/harness/mini_agent.py" "$out/mini_agent.py"
 cat > "$out/agent-cmd.sh" <<EOF
@@ -157,8 +167,8 @@ cat > "$out/agent-cmd.sh" <<EOF
 cd ~/work
 rm -f ~/trial/auth.env
 date +%s > ~/trial/start
-timeout ${TIMEOUT_MIN}m python3 -I ~/trial/mini_agent.py --model $MODEL --url $LLM_URL \\
-  --level ${HARNESS#mini-h} --think $think --ctx ${OAM_LLM_CTX:-40960} --max-out ${OAM_LLM_MAX_OUT:-8192} \\
+timeout $((TIMEOUT_MIN + REVIEW_EXTRA_MIN))m python3 -I ~/trial/mini_agent.py --model $MODEL --url $LLM_URL \\
+  --level ${HARNESS#mini-h} --think $think --time-budget-min $TIMEOUT_MIN --ctx ${OAM_LLM_CTX:-40960} --max-out ${OAM_LLM_MAX_OUT:-8192} $review_args \\
   --prompt-file ~/trial/prompt.md --cwd ~/work --out ~/trial/transcript.jsonl \\
   2> ~/trial/stderr.log
 echo \$? > ~/trial/exit_code
@@ -193,7 +203,7 @@ vm 'setsid nohup ~/trial/agent-cmd.sh > /dev/null 2>&1 < /dev/null & sleep 2; pg
 log "agent started"
 
 # ---- 4. 等 agent 結束 ----
-deadline=$(( $(date +%s) + TIMEOUT_MIN * 60 + 300 ))
+deadline=$(( $(date +%s) + (TIMEOUT_MIN + ${REVIEW_EXTRA_MIN:-0}) * 60 + 300 ))
 while :; do
   ec=$(vm 'cat ~/trial/exit_code 2>/dev/null || true' || true)
   [ -n "$ec" ] && break

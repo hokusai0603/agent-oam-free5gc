@@ -1,0 +1,9 @@
+[17:54:44] trial L1-normal-gemma4-12b-it-qat-mini-h3-20261205-175444  task=L1 model=gemma4:12b-it-qat harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[17:54:44] python3 3.10.12 (yaml ok)
+[17:54:46] local LLM: gemma4:12b-it-qat digest=38044be4f923 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[17:54:46] registry cache: up
+[17:55:24] env reset to S1-agent in 38s
+[17:55:29] host state baseline: 2452 lines
+[17:55:32] mini harness: think=on
+[17:55:32] reviewer: qwen3:30b-a3b think=on
+[17:55:40] agent started

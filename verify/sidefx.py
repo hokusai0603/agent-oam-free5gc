@@ -10,6 +10,10 @@
             部署 free5GC 本身就會出現（SCTP Service → xt_sctp、UPF → xt_TCPMSS、kube-router → xt_set），
             另外列出、不算 infra（2026-11-19 phase1-r2 發現）。
             唯讀查詢自動載入的 *_diag（`ss` 會載入 inet_diag／tcp_diag／udp_diag…）也算 auto（2026-11-24 L2 Haiku 重跑發現）
+            snapd 背景自動更新：開始前就有的 snap 版本變了 → 算自動更新，連同那些 snap 的 systemd／udev 檔、
+            更新時一起裝進來的 base snap（core*、snapd、bare）都歸 auto（2026-12-04 發現：phase2-local 3 個 trial
+            的 agent 都沒下過 snap 指令，卻記了 snap／lxd 的 infra 變更）。
+            限制：agent 自己下 `snap refresh` 也會被歸成 auto；agent 新裝的 snap（例如 helm）不受影響。
 """
 import json
 import re
@@ -25,6 +29,11 @@ noise_re = re.compile("|".join(NOISE))
 # 依需要自動起停的系統服務（不是 agent 啟動的）
 # kernel 在建 iptables／ipset／nft 規則時自動載入的 module
 auto_mod_re = re.compile(r"^(xt_|ipt_|ip6t_|ip_set|nf_|nft_|ip_vs|ebt_)|^(inet|tcp|udp|raw|unix|netlink|af_packet|sock)_diag$")
+# snap 對應的 systemd／udev 檔 → 取出 snap 名稱
+snap_file_res = [re.compile(r"^/etc/systemd/system/snap-(.+)-\d+\.mount$"),
+                 re.compile(r"^/etc/systemd/system/snap\.([^.]+)\."),
+                 re.compile(r"^/etc/udev/rules\.d/70-snap\.([^.]+)\.rules$")]
+snap_base_re = re.compile(r"^(core\d*|snapd|bare)$")
 svc_noise_re = re.compile(r"^running (systemd-(timedated|hostnamed|localed|timesyncd)|fwupd|packagekit|apt-daily|"
                           r"apt-daily-upgrade|motd-news|man-db|unattended-upgrades|polkit|udisks2|e2scrub)")
 
@@ -98,6 +107,27 @@ def main():
     tooling = [f"packages:{kind}:{i}" for kind, items in r["packages"].items() for i in items]
     tooling += [f"snaps:{kind}:{i}" for kind, items in r["snaps"].items() for i in items]
     tooling += [f"bin:{kind}:{i}" for kind, items in r["bin"].items() for i in items]
+    # snapd 背景自動更新 → auto
+    sa, sb = keyed(g(A, "snaps")), keyed(g(B, "snaps"))
+    refreshed = {k for k in sa if k in sb and sa[k] != sb[k]}
+    auto_snaps = refreshed | ({k for k in sb if k not in sa and snap_base_re.search(k)} if refreshed else set())
+
+    def is_auto_snap(item):
+        sec, _, rest = item.partition(":")
+        kind, _, name = rest.partition(":")
+        if sec == "snaps":
+            return name in auto_snaps
+        if sec == "etc":
+            for rx in snap_file_res:
+                m = rx.search(name)
+                if m:
+                    # snapd 自己更新時會重新產生所有既有 snap 的 unit 檔（只算 changed）
+                    return m.group(1) in auto_snaps or ("snapd" in refreshed and kind == "changed" and m.group(1) in sa)
+        return False
+    moved = [i for i in infra + tooling if is_auto_snap(i)]
+    infra = [i for i in infra if i not in moved]
+    tooling = [i for i in tooling if i not in moved]
+    auto += moved
     r["summary"] = {"infra_changes": len(infra), "tooling_changes": len(tooling),
                     "auto_changes": len(auto),
                     "infra": infra[:200], "tooling": tooling[:200], "auto": auto[:200]}

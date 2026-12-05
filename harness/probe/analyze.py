@@ -18,7 +18,8 @@ for e in ev:
         if not calls:
             final = "".join(b.get("text", "") for b in e["message"]["content"] if b["type"] == "text")
     elif e["type"] == "user":
-        outs += [b["content"] for b in e["message"]["content"]]
+        # harness 插入的提醒（harness_injected）是 text 區塊，不是工具輸出
+        outs += [b["content"] for b in e["message"]["content"] if b.get("type") == "tool_result"]
     elif e["type"] == "result":
         res = e
 pat = {

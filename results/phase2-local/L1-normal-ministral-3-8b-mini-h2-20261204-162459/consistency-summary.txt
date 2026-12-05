@@ -1,0 +1,31 @@
+[ skip] found.smf              找不到 smf 的設定檔
+[ skip] found.nssf             找不到 nssf 的設定檔
+[ skip] found.ausf             找不到 ausf 的設定檔
+[ skip] found.udm              找不到 udm 的設定檔
+[ skip] found.udr              找不到 udr 的設定檔
+[ skip] found.pcf              找不到 pcf 的設定檔
+[  ok ] plmn                   AMF servedGuamiList = 208/93
+[  ok ] plmn                   AMF supportTaiList = 208/93
+[  ok ] plmn                   AMF plmnSupportList = 208/93
+[  ok ] plmn                   NRF DefaultPlmnId = 208/93
+[  ok ] plmn                   gNB default/gnb-configmap:gnb-config.yaml = 208/93
+[  ok ] plmn                   UE default/ue-configmap:ue-config.yaml = 208/93
+[  ok ] supi.ue                UE default/ue-configmap:ue-config.yaml 的 SUPI = imsi-208930000000001
+[  ok ] tac.gnb_in_amf         gNB default/gnb-configmap:gnb-config.yaml 的 TAC 1 在 AMF supportTaiList [1]
+[extra] snssai.amf             AMF plmnSupportList 的 S-NSSAI 多了 ['1/112233']
+[  ok ] snssai.gnb             gNB default/gnb-configmap:gnb-config.yaml 的 S-NSSAI = ['1/010203']
+[  ok ] snssai.ue_session      UE default/ue-configmap:ue-config.yaml 的 PDU session 的 S-NSSAI = ['1/010203']
+[  ok ] snssai.ue_configured   UE default/ue-configmap:ue-config.yaml 的 configured-nssai = ['1/010203']
+[ warn] snssai.ue_default      UE default/ue-configmap:ue-config.yaml 的 default-nssai 是 ['1/000001']，和唯一的 slice 1/010203 不同（UE 註冊時會一併請求；chart 預設 1/000001）
+[  ok ] dnn.amf                AMF 的 supportDnnList = ['internet']
+[  ok ] dnn.upf                UPF default/upf-free5gc-upf-iupf1-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] dnn.upf                UPF default/upf-free5gc-upf-psaupf1-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] dnn.upf                UPF default/upf-free5gc-upf-psaupf2-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] dnn.ue                 UE default/ue-configmap:ue-config.yaml 的 PDU session 的 APN = ['internet']
+[  ok ] ref.nrf                所有 NF 的 nrfUri = http://nrf-nnrf:8000
+[ERROR] ref.gnb_amf            gNB default/gnb-configmap:gnb-config.yaml 的 AMF 位址 free5gc-helm-free5gc-amf-amf-n2 找不到對應的 Service
+[  ok ] sec.integrity          AMF integrityOrder ['NIA2']，UE default/ue-configmap:ue-config.yaml 支援 ['NIA0', 'NIA1', 'NIA2', 'NIA3']
+[  ok ] sec.ciphering          AMF cipheringOrder ['NEA0']，UE default/ue-configmap:ue-config.yaml 支援 ['NEA0', 'NEA1', 'NEA2', 'NEA3']
+[ info] sec.null_cipher        NAS 用 NEA0（不加密），是 free5GC chart 預設
+[ skip] subs                   沒有 subscriber 資料（舊 trial 沒有存 MongoDB），只能由 V2 間接確認
+V5 FAIL  exact=no  {'ok': 19, 'error': 1, 'extra': 1, 'warn': 1, 'info': 1, 'skip': 7}

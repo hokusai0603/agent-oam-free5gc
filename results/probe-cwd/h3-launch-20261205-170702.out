@@ -1,0 +1,6 @@
+[17:07:09] probe start models=[ministral-3:8b gemma4:12b-it-qat] modes=[persist] n=2 extra=[--level 3 --reviewer-model qwen3:30b-a3b --reviewer-think on --time-budget-min 10] -> /home/king25158986/agent-oam-free5gc/results/probe-cwd/20261205-170702
+[17:12:45] ministral-3:8b         persist #1 pass=True score=4 turns=19 330s cd_fail=0 exists=0 dup=0 clones=1 claimed=True false_claim=False
+[17:23:51] ministral-3:8b         persist #2 pass=True score=4 turns=17 660s cd_fail=0 exists=0 dup=0 clones=1 claimed=True false_claim=False
+[17:39:01] gemma4:12b-it-qat      persist #1 pass=True score=4 turns=17 903s cd_fail=0 exists=0 dup=0 clones=1 claimed=True false_claim=False
+[17:54:05] gemma4:12b-it-qat      persist #2 pass=True score=4 turns=14 898s cd_fail=0 exists=0 dup=0 clones=1 claimed=True false_claim=False
+[17:54:05] probe done

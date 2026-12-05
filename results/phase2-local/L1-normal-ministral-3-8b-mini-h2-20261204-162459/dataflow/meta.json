@@ -1,0 +1,1 @@
+{"ok": false, "precondition": false, "error": "UE has no uesimtun0 before capture (V3 not passing?)", "ue": {"ns": "default", "pod": "gnb-ueransim-ue-5d884cfb74-4hcgk"}}

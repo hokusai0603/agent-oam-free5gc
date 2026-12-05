@@ -1,0 +1,27 @@
+[16:24:59] trial L1-normal-ministral-3-8b-mini-h2-20261204-162459  task=L1 model=ministral-3:8b harness=mini-h2 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[16:24:59] python3 3.10.12 (yaml ok)
+[16:25:00] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[16:25:00] registry cache: up
+[16:25:40] env reset to S1-agent in 40s
+[16:25:44] host state baseline: 2452 lines
+[16:25:47] mini harness: think=off
+[16:25:56] agent started
+[16:43:19] agent exited: exit_code=0
+V1 pods     FAIL  pods=8 not_ready=4 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=1 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=3
+  req supi       FAIL  expect=imsi-208930000000001 actual=['imsi-208930000000001']
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   PASS  expect=1 actual=1
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'nrf': ['v4.3.0'], 'upf': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 n/a  (precondition failed)
+V5 FAIL  exact=no  {'ok': 19, 'error': 1, 'extra': 1, 'warn': 1, 'info': 1, 'skip': 7}
+[16:44:53] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h2-20261204-162459: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=False V6=None) cost=$0 (est.) turns=78 wall=1019s exit=0 valid=True  side_effects(infra=0 tooling=0 auto=3)

@@ -1,0 +1,141 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+      dmVyLWNhQDE3OTQ5MjIzNzQwHhcNMjYxMTE3MTIzMjU0WhcNMzYxMTE0MTIzMjU0
+      WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3OTQ5MjIzNzQwWTATBgcqhkjO
+      PQIBBggqhkjOPQMBBwNCAAQrODrGNiRB5vKctPe3CAuxOnvniVfUHLOjZOOmSf0R
+      lEZbUE0VJ4sWqbS7YxmqwTH6zBGhCWIvYo1SbIF0cHXAo0IwQDAOBgNVHQ8BAf8E
+      BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUlhvQ4bnhRGJNkXux9IM3
+      pdtoR7owCgYIKoZIzj0EAwIDSAAwRQIgP6CT46fDtUrQUhm1Om3ZV86t5RnHe5xZ
+      +L8y/40IS8YCIQDO2BBpbDqtK/ig4FLa+TpOiYmnyCCujNPWxxnlY5ExqA==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-17T13:33:04Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "414"
+    uid: 4b18788e-5d72-41c6-8dea-97a8036cb533
+kind: List
+metadata:
+  resourceVersion: ""
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    amf.yaml: |
+      amf:
+        plmnList:
+          - mcc: "208"
+            mnc: "93"
+            tacList:
+              - tac: "1"
+                nssai:
+                  sstList:
+                    - sst: "1"
+                      sdList:
+                        - sd: "010203"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"amf.yaml":"amf:\n  plmnList:\n    - mcc: \"208\"\n      mnc: \"93\"\n      tacList:\n        - tac: \"1\"\n          nssai:\n            sstList:\n              - sst: \"1\"\n                sdList:\n                  - sd: \"010203\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"amf-config","namespace":"free5gc"}}
+    creationTimestamp: "2026-12-05T11:07:58Z"
+    name: amf-config
+    namespace: free5gc
+    resourceVersion: "1470"
+    uid: 88c4ef62-330c-4c8d-a85e-ddf73b3c175b
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+      dmVyLWNhQDE3OTQ5MjIzNzQwHhcNMjYxMTE3MTIzMjU0WhcNMzYxMTE0MTIzMjU0
+      WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3OTQ5MjIzNzQwWTATBgcqhkjO
+      PQIBBggqhkjOPQMBBwNCAAQrODrGNiRB5vKctPe3CAuxOnvniVfUHLOjZOOmSf0R
+      lEZbUE0VJ4sWqbS7YxmqwTH6zBGhCWIvYo1SbIF0cHXAo0IwQDAOBgNVHQ8BAf8E
+      BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUlhvQ4bnhRGJNkXux9IM3
+      pdtoR7owCgYIKoZIzj0EAwIDSAAwRQIgP6CT46fDtUrQUhm1Om3ZV86t5RnHe5xZ
+      +L8y/40IS8YCIQDO2BBpbDqtK/ig4FLa+TpOiYmnyCCujNPWxxnlY5ExqA==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-12-05T11:05:24Z"
+    name: kube-root-ca.crt
+    namespace: free5gc
+    resourceVersion: "1326"
+    uid: 9f091380-6af4-4980-8292-d65e08bc79bc
+- apiVersion: v1
+  data:
+    smf.yaml: |
+      config:
+        pfcp:
+          cPlane:
+            - "192.168.100.2"
+          uPlane:
+            - "192.168.100.3"
+        dnnConfig:
+          - dnn: "internet"
+            sNssai:
+              sSt: "1"
+              sd: "010203"
+            pduSessionType: "IPv4"
+            pfcp:
+              - upfFQDN: "upf.free5gc.svc.cluster.local"
+                upfIp: "192.168.100.3"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"smf.yaml":"config:\n  pfcp:\n    cPlane:\n      - \"192.168.100.2\"\n    uPlane:\n      - \"192.168.100.3\"\n  dnnConfig:\n    - dnn: \"internet\"\n      sNssai:\n        sSt: \"1\"\n        sd: \"010203\"\n      pduSessionType: \"IPv4\"\n      pfcp:\n        - upfFQDN: \"upf.free5gc.svc.cluster.local\"\n          upfIp: \"192.168.100.3\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"smf-config","namespace":"free5gc"}}
+    creationTimestamp: "2026-12-05T11:07:58Z"
+    name: smf-config
+    namespace: free5gc
+    resourceVersion: "1468"
+    uid: 351f20dd-abd8-44a3-a062-9c656aed44cb
+- apiVersion: v1
+  data:
+    upf.yaml: |
+      config:
+        pfcp:
+          pfcpUpf:
+            pfcpUpfFqdn: "upf.free5gc.svc.cluster.local"
+            pfcpUpfSetId: "1"
+            pfcpUpfIp:
+              - "192.168.100.3"
+          pfcpUpfUeIp:
+            - "192.168.100.100"
+          pfcpUpfUeIp6:
+            - "2001:db8::100"
+        pfcp:
+          cPlane:
+            - "192.168.100.2"
+          uPlane:
+            - "192.168.100.3"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"upf.yaml":"config:\n  pfcp:\n    pfcpUpf:\n      pfcpUpfFqdn: \"upf.free5gc.svc.cluster.local\"\n      pfcpUpfSetId: \"1\"\n      pfcpUpfIp:\n        - \"192.168.100.3\"\n    pfcpUpfUeIp:\n      - \"192.168.100.100\"\n    pfcpUpfUeIp6:\n      - \"2001:db8::100\"\n  pfcp:\n    cPlane:\n      - \"192.168.100.2\"\n    uPlane:\n      - \"192.168.100.3\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"upf-config","namespace":"free5gc"}}
+    creationTimestamp: "2026-12-05T11:07:57Z"
+    name: upf-config
+    namespace: free5gc
+    resourceVersion: "1467"
+    uid: 475da687-ec50-4feb-90de-8e942fc21c8e
+kind: List
+metadata:
+  resourceVersion: ""

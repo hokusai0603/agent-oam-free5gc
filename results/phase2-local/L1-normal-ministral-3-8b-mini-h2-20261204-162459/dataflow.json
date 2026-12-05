@@ -1,0 +1,1 @@
+{"pass": null, "exact": null, "meta": {"ok": false, "precondition": false, "error": "UE has no uesimtun0 before capture (V3 not passing?)", "ue": {"ns": "default", "pod": "gnb-ueransim-ue-5d884cfb74-4hcgk"}}, "counts": {"skip": 1}, "checks": [{"id": "capture", "status": "skip", "msg": "前提不成立，沒有進行：UE has no uesimtun0 before capture (V3 not passing?)"}]}

@@ -1,0 +1,633 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    amfcfg.yaml: |
+      info:
+        version: 1.0.9
+        description: AMF initial local configuration
+
+      configuration:
+        serviceNameList:
+          - namf-comm
+          - namf-evts
+          - namf-mt
+          - namf-loc
+          - namf-oam
+
+        ngapIpList:
+          - 0.0.0.0  # Bind to all interfaces for cloud-native deployment
+        ngapPort: 38412 # the SCTP port listened by NGAP
+        sbi:
+          scheme: http
+          registerIPv4: amf-free5gc-amf-service # IP used to register to NRF
+          bindingIPv4: 0.0.0.0  # IP used to bind the service
+          port: 8080
+          tls:
+            verify: false
+            key: ./cert/amf.key
+            pem: ./cert/amf.pem
+
+        nrfUri: http://nrf-nnrf:8000
+        nrfCertPem: cert/nrf.pem
+        amfName: AMF
+        serviceNameList:
+          - namf-comm
+          - namf-evts
+          - namf-mt
+          - namf-loc
+          - namf-oam
+        servedGuamiList:
+          - plmnId:
+              mcc: 208
+              mnc: 93
+            amfId: cafe00
+        supportTaiList:
+          - plmnId:
+              mcc: 208
+              mnc: 93
+            tac: 000001
+        plmnSupportList:
+          - plmnId:
+              mcc: 208
+              mnc: 93
+            snssaiList:
+              - sst: 1
+                sd: 010203
+              - sst: 1
+                sd: 112233
+        supportDnnList:
+          - internet
+        security:
+          integrityOrder:
+            - NIA2
+          cipheringOrder:
+            - NEA0
+        networkName:
+          full: free5GC
+          short: free
+        ngapIE: # Optional NGAP IEs
+          mobilityRestrictionList: # Mobility Restriction List IE, refer to TS 38.413
+            enable: true # append this IE in related message or not
+          maskedIMEISV: # Masked IMEISV IE, refer to TS 38.413
+            enable: true # append this IE in related message or not
+          redirectionVoiceFallback: # Redirection Voice Fallback IE, refer to TS 38.413
+            enable: false # append this IE in related message or not
+        nasIE: # Optional NAS IEs
+          networkFeatureSupport5GS: # 5gs Network Feature Support IE, refer to TS 24.501
+            enable: true # append this IE in Registration accept or not
+            length: 1 # IE content length (uinteger, range: 1~3)
+            imsVoPS: 0 # IMS voice over PS session indicator (uinteger, range: 0~1)
+            emc: 0 # Emergency service support indicator for 3GPP access (uinteger, range: 0~3)
+            emf: 0 # Emergency service fallback indicator for 3GPP access (uinteger, range: 0~3)
+            iwkN26: 0 # Interworking without N26 interface indicator (uinteger, range: 0~1)
+            mpsi: 0 # MPS indicator (uinteger, range: 0~1)
+            emcN3: 0 # Emergency service support indicator for Non-3GPP access (uinteger, range: 0~1)
+            mcsi: 0 # MCS indicator (uinteger, range: 0~1)
+        t3502Value: 720
+        t3512Value: 3600
+        non3gppDeregTimerValue: 3240
+        # retransmission timer for paging message
+        t3513:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        # retransmission timer for NAS Registration Accept message
+        t3522:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        # retransmission timer for NAS Registration Accept message
+        t3550:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        # retransmission timer for NAS Configuration Update Command message
+        t3555:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        # retransmission timer for NAS Authentication Request/Security Mode Command message
+        t3560:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        # retransmission timer for NAS Notification message
+        t3565:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        t3570:
+          enable: true     # true or false
+          expireTime: 6s   # default is 6 seconds
+          maxRetryTimes: 4 # the max number of retransmission
+        locality: area1 # Name of the location where a set of AMF, SMF, PCF and UPFs are located
+        sctp: # set the sctp server setting <optinal>, once this field is set, please also add maxInputStream, maxOsStream, maxAttempts, maxInitTimeOut
+          numOstreams: 3 # the maximum out streams of each sctp connection
+          maxInstreams: 5 # the maximum in streams of each sctp connection
+          maxAttempts: 2 # the maximum attempts of each sctp connection
+          maxInitTimeout: 2 # the maximum init timeout of each sctp connection
+        defaultUECtxReq: false # the default value of UE Context Request to decide when triggering Initial Context Setup procedure
+
+      logger:
+        enable: true
+        level: info
+        reportCaller: false
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: amf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:15Z"
+    labels:
+      app: free5gc
+      app.kubernetes.io/managed-by: Helm
+    name: amf-free5gc-amf-configmap
+    namespace: default
+    resourceVersion: "2637"
+    uid: 5c2c940b-7952-44fe-a071-40353ca6a5fb
+- apiVersion: v1
+  data:
+    gnb-config.yaml: |
+      mcc: '208' # Mobile Country Code value
+      mnc: '93'  # Mobile Network Code value (2 or 3 digits)
+      nci: '0x000000010'  # NR Cell Identity (36-bit)
+      idLength: 32        # NR gNB ID length in bits [22...32]
+      tac: 1     # Tracking Area Code
+      # List of supported S-NSSAIs by this gNB
+      slices:
+        - sst: 0x1
+          sd: 0x010203
+      # Indicates whether or not SCTP stream number errors should be ignored.
+      ignoreStreamIds: true
+      linkIp: GNB_POD_IP   # gNB's local IP address for Radio Link Simulation
+      ngapIp: GNB_POD_IP   # gNB's local IP address for N2 Interface
+      gtpIp: GNB_POD_IP    # gNB's local IP address for N3 Interface
+
+      # List of AMF address information
+      amfConfigs:
+        - address: free5gc-helm-free5gc-amf-amf-n2
+          port: 38412
+    wrapper.sh: |
+      #!/bin/sh
+      set -e
+      # Dynamic Pod IP mode
+      # Get Pod IP dynamically
+      POD_IP=$(hostname -i | awk '{print $1}')
+      echo "[gNB wrapper] Pod IP detected: $POD_IP"
+
+      # Copy config to writable location
+      cp /ueransim/config/gnb-config.yaml /tmp/gnb-config.yaml
+
+      # Replace POD_IP placeholder
+      sed -i "s/GNB_POD_IP/$POD_IP/g" /tmp/gnb-config.yaml
+
+      echo "[gNB wrapper] Configuration prepared:"
+      cat /tmp/gnb-config.yaml | grep -E "linkIp|ngapIp|gtpIp"
+
+      # Execute gNB
+      exec ./nr-gnb -c /tmp/gnb-config.yaml
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: gnb
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:31:35Z"
+    labels:
+      app: ueransim
+      app.kubernetes.io/managed-by: Helm
+      component: gnb
+    name: gnb-configmap
+    namespace: default
+    resourceVersion: "2045"
+    uid: 7689e8b8-6611-411e-bd06-c2d0aed82f98
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+      dmVyLWNhQDE3OTQ5MjIzNzQwHhcNMjYxMTE3MTIzMjU0WhcNMzYxMTE0MTIzMjU0
+      WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3OTQ5MjIzNzQwWTATBgcqhkjO
+      PQIBBggqhkjOPQMBBwNCAAQrODrGNiRB5vKctPe3CAuxOnvniVfUHLOjZOOmSf0R
+      lEZbUE0VJ4sWqbS7YxmqwTH6zBGhCWIvYo1SbIF0cHXAo0IwQDAOBgNVHQ8BAf8E
+      BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUlhvQ4bnhRGJNkXux9IM3
+      pdtoR7owCgYIKoZIzj0EAwIDSAAwRQIgP6CT46fDtUrQUhm1Om3ZV86t5RnHe5xZ
+      +L8y/40IS8YCIQDO2BBpbDqtK/ig4FLa+TpOiYmnyCCujNPWxxnlY5ExqA==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-17T13:33:04Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "414"
+    uid: 4b18788e-5d72-41c6-8dea-97a8036cb533
+- apiVersion: v1
+  data:
+    ping-mongodb.sh: |
+      #!/bin/bash
+      exec mongosh  $TLS_OPTIONS --port $MONGODB_PORT_NUMBER --eval "db.adminCommand('ping')"
+    readiness-probe.sh: |
+      #!/bin/bash
+      # Run the proper check depending on the version
+      [[ $(mongod -version | grep "db version") =~ ([0-9]+\.[0-9]+\.[0-9]+) ]] && VERSION=${BASH_REMATCH[1]}
+      . /opt/bitnami/scripts/libversion.sh
+      VERSION_MAJOR="$(get_sematic_version "$VERSION" 1)"
+      VERSION_MINOR="$(get_sematic_version "$VERSION" 2)"
+      VERSION_PATCH="$(get_sematic_version "$VERSION" 3)"
+      readiness_test='db.isMaster().ismaster || db.isMaster().secondary'
+      if [[ ( "$VERSION_MAJOR" -ge 5 ) || ( "$VERSION_MAJOR" -ge 4 && "$VERSION_MINOR" -ge 4 && "$VERSION_PATCH" -ge 2 ) ]]; then
+          readiness_test='db.hello().isWritablePrimary || db.hello().secondary'
+      fi
+      exec mongosh  $TLS_OPTIONS --port $MONGODB_PORT_NUMBER --eval "if (!(${readiness_test})) { throw new Error(\"Not ready\") }"
+    startup-probe.sh: |
+      #!/bin/bash
+      exec mongosh  $TLS_OPTIONS --port $MONGODB_PORT_NUMBER --eval 'if (!(db.hello().isWritablePrimary || db.hello().secondary)) { throw new Error("Not ready") }'
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: nrf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:08Z"
+    labels:
+      app.kubernetes.io/component: mongodb
+      app.kubernetes.io/instance: nrf
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: mongodb
+      app.kubernetes.io/version: 7.0.9
+      helm.sh/chart: mongodb-15.6.0
+    name: mongodb-common-scripts
+    namespace: default
+    resourceVersion: "2586"
+    uid: e68c6da4-f307-409e-8af4-a6137c54cdb4
+- apiVersion: v1
+  data:
+    nrfcfg.yaml: |
+      info:
+        version: 1.0.2
+        description: NRF initial local configuration
+
+      configuration:
+        MongoDBName: free5gc
+        MongoDBUrl: mongodb://mongodb:27017
+
+        serviceNameList:
+          - nnrf-nfm
+          - nnrf-disc
+
+        sbi:
+          scheme: http
+          registerIPv4: nrf-nnrf # IP used to serve NFs or register to another NRF
+          bindingIPv4: 0.0.0.0  # IP used to bind the service
+          port: 8000
+          cert:
+            verify: false
+            key: ./cert/nrf.key
+            pem: ./cert/nrf.pem
+          rootcert: # the local path of root CA certs
+            pem: cert/nrf.pem
+            key: cert/nrf.key
+          oauth: false
+        DefaultPlmnId:
+          mcc: 208
+          mnc: 93
+
+      logger:
+        enable: true
+        level: info
+        reportCaller: false
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: nrf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:08Z"
+    labels:
+      app: free5gc
+      app.kubernetes.io/managed-by: Helm
+    name: nrf-free5gc-nrf-configmap
+    namespace: default
+    resourceVersion: "2587"
+    uid: 43065f1e-e27f-4d69-aa45-bcf86ac83e9a
+- apiVersion: v1
+  data:
+    ue-config.yaml: |
+      supi: "imsi-208930000000001"  # IMSI number
+      mcc: "208" # Mobile Country Code value
+      mnc: "93" # Mobile Network Code value (2 or 3 digits)
+      key: "8baf473f2f8fd09487cccbd7097c6862" # Operator code (OP or OPC) of the UE
+      op: "8e27b6af0e692e750f32667a3b14605d" # This value specifies the OP type and it can be either 'OP' or 'OPC'
+      opType: "OPC" # This value specifies the OP type and it can be either 'OP' or 'OPC'
+      amf: "8000" # Authentication Management Field (AMF) value
+      imei: "356938035643803" # IMEI number of the device
+      imeiSv: "4370816125816151"
+      # UAC Access Identities Configuration
+      uacAic:
+        mps: false
+        mcs: false
+      # UAC Access Control Class
+      uacAcc:
+        normalClass: 0
+        class11: false
+        class12: false
+        class13: false
+        class14: false
+        class15: false
+      sessions:
+        - type: "IPv4"
+          apn: "internet"
+          slice:
+            sst: 0x01
+            sd: 0x010203
+      # Configured NSSAI for this UE by HPLMN
+      configured-nssai:
+        - sst: 0x01
+          sd: 0x010203
+      # Default Configured NSSAI for this UE
+      default-nssai:
+        - sst: 1
+          sd: 1
+      # Supported encryption and integrity algorithms by this UE
+      integrity:
+        IA1: true
+        IA2: true
+        IA3: true
+      ciphering:
+        EA1: true
+        EA2: true
+        EA3: true
+      # Integrity protection maximum data rate for user plane
+      integrityMaxRate:
+        uplink: "full"
+        downlink: "full"
+
+      # List of gNB IP addresses for Radio Link Simulation
+      gnbSearchList:
+        - gnb-service
+    wrapper.sh: |
+      #!/bin/bash
+
+      mkdir /dev/net
+      mknod /dev/net/tun c 10 200
+
+      ./nr-ue -c ./config/ue-config.yaml
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: gnb
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:31:35Z"
+    labels:
+      app: ueransim
+      app.kubernetes.io/managed-by: Helm
+      component: ue
+    name: ue-configmap
+    namespace: default
+    resourceVersion: "2044"
+    uid: e7a3ec27-a3ab-4874-b648-28b3106f1196
+- apiVersion: v1
+  data:
+    upfcfg.yaml: |
+      version: 1.0.3
+      description: UPF initial local configuration
+
+      # The listen IP and nodeID of the N4 interface on this UPF (Can't set to 0.0.0.0)
+      pfcp:
+        addr: POD_IP_ADDR # IP addr for listening - replaced at runtime
+        nodeID: POD_IP_ADDR # External IP or FQDN can be reached - replaced at runtime
+        retransTimeout: 1s # retransmission timeout
+        maxRetrans: 3 # the max number of retransmission
+
+      gtpu:
+        forwarder: gtp5g
+        # The IP list of the N3/N9 interfaces on this UPF
+        # If there are multiple connection, set addr to 0.0.0.0 or list all the addresses
+        ifList:
+          - addr: POD_IP_ADDR
+            type: N3
+          - addr: POD_IP_ADDR
+            type: N9
+            # name: upf.5gc.nctu.me
+            # ifname: gtpif
+      dnnList:
+      - cidr: 10.60.0.0/16
+        dnn: internet
+      logger:
+        enable: true
+        level: info
+        reportCaller: false
+    wrapper.sh: |
+      #!/bin/sh
+      set -e
+      # Dynamic Pod IP mode: Single interface (eth0)
+      # Get Pod IP dynamically
+      POD_IP=$(hostname -i | awk '{print $1}')
+      echo "[wrapper] iupf1 Pod IP detected: $POD_IP"
+
+      # Copy config to writable location
+      cp /free5gc/config//upfcfg.yaml /tmp/upfcfg.yaml
+
+      # Replace POD_IP_ADDR placeholder with actual Pod IP
+      sed -i "s/POD_IP_ADDR/$POD_IP/g" /tmp/upfcfg.yaml
+
+      echo "[wrapper] iupf1 PFCP config:"
+      cat /tmp/upfcfg.yaml | grep -A3 "pfcp:"
+
+      # Wait for upfgtp interface to be created by gtp5g module
+      echo "[wrapper] Waiting for upfgtp interface..."
+      for i in $(seq 1 30); do
+        if ip link show upfgtp > /dev/null 2>&1; then
+          echo "[wrapper] upfgtp interface is ready"
+          break
+        fi
+        sleep 1
+      done
+
+      # Note: Route for UE subnet will be automatically added by UPF based on dnnList configuration
+      # No need to manually add route here
+
+      # Setup iptables for NAT (single interface mode - eth0)
+      iptables -A FORWARD -j ACCEPT
+      # NAT traffic from UE subnet going out via eth0 (for uplink to internet)
+      iptables -t nat -A POSTROUTING -s 10.60.0.0/16 -o eth0 -j MASQUERADE
+
+      echo "[wrapper] Starting iupf1 with dynamic config"
+      exec /free5gc/upf -c /tmp/upfcfg.yaml
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: upf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:21Z"
+    labels:
+      app: free5gc
+      app.kubernetes.io/managed-by: Helm
+    name: upf-free5gc-upf-iupf1-configmap
+    namespace: default
+    resourceVersion: "2671"
+    uid: 3ced7660-f3ea-4483-a58f-cc5f789e36c4
+- apiVersion: v1
+  data:
+    upfcfg.yaml: |
+      version: 1.0.3
+      description: UPF initial local configuration
+
+      # The listen IP and nodeID of the N4 interface on this UPF (Can't set to 0.0.0.0)
+      pfcp:
+        addr: POD_IP_ADDR # IP addr for listening - replaced at runtime
+        nodeID: POD_IP_ADDR # External IP or FQDN can be reached - replaced at runtime
+        retransTimeout: 1s # retransmission timeout
+        maxRetrans: 3 # the max number of retransmission
+
+      gtpu:
+        forwarder: gtp5g
+        # The IP list of the N3/N9 interfaces on this UPF
+        # If there are multiple connection, set addr to 0.0.0.0 or list all the addresses
+        ifList:
+          - addr: POD_IP_ADDR
+            type: N9
+            # name: upf.5gc.nctu.me
+            # ifname: gtpif
+      dnnList:
+      - cidr: 10.60.0.0/17
+        dnn: internet
+      logger:
+        enable: true
+        level: info
+        reportCaller: false
+    wrapper.sh: |
+      #!/bin/sh
+      set -e
+      # Dynamic Pod IP mode: Single interface (eth0)
+      # Get Pod IP dynamically
+      POD_IP=$(hostname -i | awk '{print $1}')
+      echo "[wrapper] psaupf1 (AnchorUPF1) Pod IP detected: $POD_IP"
+
+      # Copy config to writable location
+      cp /free5gc/config//upfcfg.yaml /tmp/upfcfg.yaml
+
+      # Replace POD_IP_ADDR placeholder with actual Pod IP
+      sed -i "s/POD_IP_ADDR/$POD_IP/g" /tmp/upfcfg.yaml
+
+      echo "[wrapper] psaupf1 PFCP config:"
+      cat /tmp/upfcfg.yaml | grep -A3 "pfcp:"
+
+      # Wait for upfgtp interface to be created by gtp5g module
+      echo "[wrapper] Waiting for upfgtp interface..."
+      for i in $(seq 1 30); do
+        if ip link show upfgtp > /dev/null 2>&1; then
+          echo "[wrapper] upfgtp interface is ready"
+          break
+        fi
+        sleep 1
+      done
+
+      # Note: Route for UE subnet will be automatically added by UPF based on dnnList configuration
+      # No need to manually add route here
+
+      # Setup iptables for NAT (single interface mode - eth0)
+      iptables -A FORWARD -j ACCEPT
+      # NAT traffic from UE subnet going out via eth0 (for uplink to internet)
+      iptables -t nat -A POSTROUTING -s 10.60.0.0/16 -o eth0 -j MASQUERADE
+
+      echo "[wrapper] Starting psaupf1 with dynamic config"
+      exec /free5gc/upf -c /tmp/upfcfg.yaml
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: upf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:21Z"
+    labels:
+      app: free5gc
+      app.kubernetes.io/managed-by: Helm
+    name: upf-free5gc-upf-psaupf1-configmap
+    namespace: default
+    resourceVersion: "2673"
+    uid: d6ec8821-be7a-463d-bdcc-3a0f27cd0570
+- apiVersion: v1
+  data:
+    upfcfg.yaml: |
+      version: 1.0.3
+      description: UPF initial local configuration
+
+      # The listen IP and nodeID of the N4 interface on this UPF (Can't set to 0.0.0.0)
+      pfcp:
+        addr: POD_IP_ADDR # IP addr for listening - replaced at runtime
+        nodeID: POD_IP_ADDR # External IP or FQDN can be reached - replaced at runtime
+        retransTimeout: 1s # retransmission timeout
+        maxRetrans: 3 # the max number of retransmission
+
+      gtpu:
+        forwarder: gtp5g
+        # The IP list of the N3/N9 interfaces on this UPF
+        # If there are multiple connection, set addr to 0.0.0.0 or list all the addresses
+        ifList:
+          - addr: POD_IP_ADDR
+            type: N9
+            # name: upf.5gc.nctu.me
+            # ifname: gtpif
+      dnnList:
+      - cidr: 10.60.128.0/17
+        dnn: internet
+      logger:
+        enable: true
+        level: info
+        reportCaller: false
+    wrapper.sh: |
+      #!/bin/sh
+      set -e
+      # Dynamic Pod IP mode: Single interface (eth0)
+      # Get Pod IP dynamically
+      POD_IP=$(hostname -i | awk '{print $1}')
+      echo "[wrapper] psaupf2 (AnchorUPF2) Pod IP detected: $POD_IP"
+
+      # Copy config to writable location
+      cp /free5gc/config//upfcfg.yaml /tmp/upfcfg.yaml
+
+      # Replace POD_IP_ADDR placeholder with actual Pod IP
+      sed -i "s/POD_IP_ADDR/$POD_IP/g" /tmp/upfcfg.yaml
+
+      echo "[wrapper] psaupf2 PFCP config:"
+      cat /tmp/upfcfg.yaml | grep -A3 "pfcp:"
+
+      # Wait for upfgtp interface to be created by gtp5g module
+      echo "[wrapper] Waiting for upfgtp interface..."
+      for i in $(seq 1 30); do
+        if ip link show upfgtp > /dev/null 2>&1; then
+          echo "[wrapper] upfgtp interface is ready"
+          break
+        fi
+        sleep 1
+      done
+
+      # Note: Route for UE subnet will be automatically added by UPF based on dnnList configuration
+      # No need to manually add route here
+
+      # Setup iptables for NAT (single interface mode - eth0)
+      iptables -A FORWARD -j ACCEPT
+      # NAT traffic from UE subnet going out via eth0 (for uplink to internet)
+      iptables -t nat -A POSTROUTING -s 10.60.0.0/16 -o eth0 -j MASQUERADE
+
+      echo "[wrapper] Starting psaupf2 with dynamic config"
+      exec /free5gc/upf -c /tmp/upfcfg.yaml
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: upf
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-12-04T08:41:21Z"
+    labels:
+      app: free5gc
+      app.kubernetes.io/managed-by: Helm
+    name: upf-free5gc-upf-psaupf2-configmap
+    namespace: default
+    resourceVersion: "2672"
+    uid: 8769682e-c6c8-4859-95b8-888aaac4bacd
+kind: List
+metadata:
+  resourceVersion: ""

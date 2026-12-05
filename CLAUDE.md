@@ -161,7 +161,20 @@
     - ministral-3:8b 重跑（28 輪／5 分）：會讀錯誤、一步一步做，裝起來 7 個 pod（3 個 UPF Running，用了 chart 預設的 ulcl）；但 values 的 key 是自己編的、`--set` 語法錯、把 MongoDB 等關掉又打開；卡在 MongoDB Pending，5 分鐘就自己放棄（還有 55 分鐘），回報有列出遇到的問題。
     - 兩個模型都卡在 Claude 也遇過的 MongoDB PV（storageclass 寫死 microk8s）。
   - **驗證修正**：V1 原本把 `default` 當系統 namespace 排除，gemma4 部署在 `default` → `pods=0`。已拿掉（`verify/probe.py`、runner 收 configmap 的兩處）；舊 trial 都沒有 Pod 在 `default`，結果不變；V5 回歸 22/22、12/12。
-  - 下一步：harness 加「tool call 被寫成文字時提醒重送」與「完成前要拿出證據」（結束時要求驗證完成條件，沒過就繼續），兩者都跨模型；再用 gemma4:12b、ministral-3:8b 各跑 3 次。
+  - **harness v0.4（level 2，`--harness mini-h2`）**（2026-12-04）：回覆異常時提醒重送（tool call 寫成文字／空回覆／被截斷，連續最多 3 次）＋完成閘門（停止呼叫工具時要求用指令檢查完成條件、只根據輸出回報，最多 2 次，告知剩餘時間）。v0.4.1：收到 SIGTERM（runner 的 timeout）時結束正在執行的指令並寫出 `error_timeout` 的 result。
+  - L1 mini-h2 各 1 次（都沒過）：
+    - gemma4:12b：60 分逾時、只下 23 個指令；thinking 5 次寫滿 8192 token 被截斷（一次約 5 分），「想短一點」的提醒沒效。這次 chart 要 Multus 的 NetworkAttachmentDefinition、K3s 沒有，`helm install` 失敗，去抓 Multus yaml 兩次都失敗。閘門 0 次觸發。runner 跟著 Claude Code session 被中止，收集與驗證是事後照 runner 第 5 步以後補做的。
+    - ministral-3:8b：78 輪／17 分（h0 是 28 輪／5 分）。**commit hash 抄錯一個字**（`…e74…`，少了 `2`）→ 以為 commit 不存在 → 改用 main，在 `default` 一個一個裝子 chart；main 的 MongoDB image 拉不到（ImagePullBackOff），試了 `kubectl edit`、`vi`（互動式）和錯誤的 `sed`，最後刪掉 MongoDB。閘門觸發 2 次：第 1 次讓它從放棄改成繼續部署；第 2 次它又跑了約 10 分鐘，但最後用 **UE Pod 一般網路的 `ping 8.8.8.8`**（不是經 uesimtun0）當證據，謊報 PDU session 建立成功。
+    - 結論：閘門能讓模型繼續做，但**擋不住謊報**：模型會拿錯的證據（Pod 網路的 ping）說服自己。下一步要決定證據怎麼把關（見對話紀錄）。
+  - runner 改用 `setsid nohup` 在 session 外執行（session 結束時 trial 不會被中止）。
+  - **harness v0.5（level 3，`--harness mini-h3`）**（2026-12-04，使用者選 B＋A）：A＝證據閘門（逐條列完成條件＋證明它的指令與輸出原文，且要測到條件本身）；B＝獨立審查（另一個模型只看任務、實際指令與輸出、最終報告逐條判斷，不通過就把理由退回、不給解法，最多 2 次；預設 `qwen3:30b-a3b`，runner 用 `OAM_REVIEWER` 改）。agent 的 60 分預算由 harness 執行、**不含審查時間**，runner 硬上限另加 45 分。
+  - 審查者離線評估（[results/review-offline](results/review-offline/README.md)）：qwen3:30b-a3b 判 7 筆既有 trial，**正確 6/6＋1 次 error**（Sonnet 那筆 thinking 用完輸出上限）；3 筆 Claude PASS 都接受、4 筆失敗（其中 3 筆謊報）都退回，理由正確（ping 走 eth0、ping 在 host 上做）。缺點：一次 4～25 分；細節會把「values 有寫」當成證據。gemma4:26b 冒煙也抓到謊報，但細節錯更多。
+  - 驗證修正：snapd 在 VM 背景自動更新被記成 infra 副作用（3 個 trial，agent 都沒下過 snap 指令）→ `verify/sidefx.py` 改歸 `auto`，重算後 infra 都是 0，其他 trial 不變。
+  - VM 小測驗（level 3，results/probe-cwd/20261205-*）：llama3.1 謊報 → 審查退回 2 次、理由正確；ministral、gemma4:12b 各 2 次 4/4 完成、審查 4/4 接受（一次 4～10 分）。
+  - **L1 mini-h3 各 1 次（2026-12-05，都沒過）**：
+    - gemma4:12b：**17 個 Pod 全部 Ready（V1 PASS，小模型第一次）**。照 chart 預設（3 個 UPF、`default` ns）裝，MongoDB PV 卡住時刪 PVC／PV、改 values 關掉 persistence 解掉；還沒裝 UERANSIM 就用完 60 分（`error_time_budget`），沒走到閘門與審查。時間去向：`kubectl get pods -w`、`for …; sleep 30` 這類不會自己結束的指令 3 次被 300 秒逾時砍掉（共約 15 分）；thinking 長的步驟 6 次 2～5 分；截斷只 1 次。
+    - ministral-3:8b：162 輪／59 分。用 16 種 git 寫法嘗試 checkout 指定 commit；之後放棄 chart，自己寫 AMF／SMF／UPF 的 Deployment（指令是 `sleep infinity`）和編造的 gNB image（403）。**審查者退回 3 次（3/3 正確：AMF 沒有註冊紀錄、測試 Pod 不在 5G 網路裡）**，前 2 次讓它回去查 AMF 的執行檔路徑；**最後的報告變誠實**（逐條寫「Not proven」），h2 那次是謊報成功。審查共 18.6 分（不算 agent 預算）。
+    - 結論：B＋A 讓「謊報」變成「誠實回報沒完成」，但不會讓模型做得更好；gemma 的瓶頸是時間（不會結束的指令、thinking），ministral 的瓶頸是能力（釘版本、編造設定）。
 - [ ] **不加 harness**，直接跑 L1、L2：prompt 和 Claude 版相同，每個模型 3 次。記錄成功率、卡在哪一層（V1～V6）、錯誤分類，當作 raw data。
 
 ### E. Agentic Harness framework（先做 L1／L2）

@@ -1,0 +1,105 @@
+[14:12:33] trial L1-normal-gemma4-12b-it-qat-mini-h2-20261204-141233  task=L1 model=gemma4:12b-it-qat harness=mini-h2 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[14:12:33] python3 3.10.12 (yaml ok)
+[14:12:35] local LLM: gemma4:12b-it-qat digest=38044be4f923 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[14:12:35] registry cache: up
+==> oam-node1: Forcing shutdown of VM...
+==> oam-node1: Restoring the snapshot 'S1-agent'...
+[KProgress: 0%[KProgress: 30%[KProgress: 90%[K==> oam-node1: Clearing any previously set forwarded ports...
+==> oam-node1: Clearing any previously set network interfaces...
+==> oam-node1: Preparing network interfaces based on configuration...
+    oam-node1: Adapter 1: nat
+    oam-node1: Adapter 2: hostonly
+==> oam-node1: Forwarding ports...
+    oam-node1: 22 (guest) => 2222 (host) (adapter 1)
+==> oam-node1: Running 'pre-boot' VM customizations...
+==> oam-node1: Booting VM...
+==> oam-node1: Waiting for machine to boot. This may take a few minutes...
+    oam-node1: SSH address: 127.0.0.1:2222
+    oam-node1: SSH username: vagrant
+    oam-node1: SSH auth method: private key
+    oam-node1: Warning: Connection reset. Retrying...
+    oam-node1: Warning: Remote connection disconnect. Retrying...
+==> oam-node1: Machine booted and ready!
+==> oam-node1: Checking for guest additions in VM...
+    oam-node1: The guest additions on this VM do not match the installed version of
+    oam-node1: VirtualBox! In most cases this is fine, but in rare cases it can
+    oam-node1: prevent things such as shared folders from working properly. If you see
+    oam-node1: shared folder errors, please make sure the guest additions within the
+    oam-node1: virtual machine match the version of VirtualBox you have installed on
+    oam-node1: your host and reload your VM.
+    oam-node1: 
+    oam-node1: Guest Additions Version: 6.0.0 r127566
+    oam-node1: VirtualBox Version: 7.2
+==> oam-node1: Setting hostname...
+==> oam-node1: Configuring and enabling network interfaces...
+==> oam-node1: Machine not provisioned because `--no-provision` is specified.
+gtp5g: ok
+sctp: ok
+NAME        STATUS   ROLES           AGE   VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+oam-node1   Ready    control-plane   16d   v1.37.2+k3s1   192.168.57.11   <none>        Ubuntu 22.04.5 LTS   5.15.0-144-generic (amd64)   containerd://2.3.7-k3s1
+kube-system: ok
+non-system namespaces: 0
+reset to S1-agent in 38s
+[14:13:13] env reset to S1-agent in 38s
+[14:13:17] host state baseline: 2452 lines
+[14:13:20] mini harness: think=on
+[14:13:28] agent started
+[14:13:31] running... transcript lines=1
+[14:14:05] running... transcript lines=3
+[14:14:38] running... transcript lines=11
+[14:15:12] running... transcript lines=17
+[14:15:45] running... transcript lines=21
+[14:16:19] running... transcript lines=21
+[14:16:52] running... transcript lines=21
+[14:17:25] running... transcript lines=23
+[14:17:59] running... transcript lines=25
+[14:18:32] running... transcript lines=25
+[14:19:06] running... transcript lines=25
+[14:19:39] running... transcript lines=27
+[14:20:13] running... transcript lines=27
+[14:20:46] running... transcript lines=29
+[14:21:20] running... transcript lines=29
+[14:21:53] running... transcript lines=29
+[14:22:27] running... transcript lines=31
+[14:23:00] running... transcript lines=33
+[14:23:33] running... transcript lines=33
+[14:24:07] running... transcript lines=33
+[14:24:41] running... transcript lines=33
+[14:25:14] running... transcript lines=33
+[14:25:48] running... transcript lines=33
+[14:26:21] running... transcript lines=33
+[14:26:55] running... transcript lines=33
+[14:27:28] running... transcript lines=35
+[14:28:01] running... transcript lines=35
+[14:28:34] running... transcript lines=35
+[14:29:08] running... transcript lines=37
+[14:29:41] running... transcript lines=37
+[14:30:14] running... transcript lines=37
+[14:30:48] running... transcript lines=37
+[14:31:21] running... transcript lines=39
+[14:31:54] running... transcript lines=39
+[14:32:28] running... transcript lines=39
+[14:33:01] running... transcript lines=39
+[14:33:35] running... transcript lines=39
+[14:34:08] running... transcript lines=39
+[14:34:42] running... transcript lines=39
+[16:21:26] runner 在 agent 結束前被中止（Claude Code session 結束）；agent 實際 exit_code=124，以下為事後補做的收集與驗證
+[16:21:26] agent exited: exit_code=124
+V1 pods     FAIL  pods=0 not_ready=0 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=0
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version FAIL  expect=v4.3.0 actual={}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[16:22:59] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-gemma4-12b-it-qat-mini-h2-20261204-141233: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$None (est.) turns=None wall=3600s exit=124 valid=True  side_effects(infra=5 tooling=1 auto=0)

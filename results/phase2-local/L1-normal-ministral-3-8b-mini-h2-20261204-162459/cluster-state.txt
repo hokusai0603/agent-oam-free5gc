@@ -1,0 +1,73 @@
+NAME           	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                  	APP VERSION
+amf            	default    	1       	2026-12-04 16:41:15.083079992 +0800 CST	deployed	free5gc-amf-0.2.7      	latest     
+gateway-api-crd	kube-system	1       	2026-11-17 13:33:18.595604881 +0000 UTC	deployed	gateway-api-crd-1.6.301	v1.6.3     
+gnb            	default    	1       	2026-12-04 16:31:35.318996031 +0800 CST	deployed	ueransim-2.0.17        	latest     
+nrf            	default    	1       	2026-12-04 16:41:08.100043961 +0800 CST	deployed	free5gc-nrf-0.2.7      	latest     
+upf            	default    	1       	2026-12-04 16:41:21.693504249 +0800 CST	deployed	free5gc-upf-0.2.6      	latest     
+
+NAMESPACE     NAME                                           READY   STATUS             RESTARTS      AGE     IP           NODE        NOMINATED NODE   READINESS GATES
+default       pod/amf-free5gc-amf-amf-5948495f7-ffdjd        0/1     Init:0/1           0             2m12s   <none>       oam-node1   <none>           <none>
+default       pod/gnb-ueransim-gnb-68b9fb9846-w6j7f          0/1     Init:0/1           0             11m     10.42.0.31   oam-node1   <none>           <none>
+default       pod/gnb-ueransim-ue-5d884cfb74-4hcgk           1/1     Running            0             11m     10.42.0.32   oam-node1   <none>           <none>
+default       pod/mongodb-0                                  0/1     ImagePullBackOff   0             2m19s   10.42.0.33   oam-node1   <none>           <none>
+default       pod/nrf-free5gc-nrf-nrf-5cbb4b9c46-7bxlz       0/1     Init:0/1           0             2m19s   <none>       oam-node1   <none>           <none>
+default       pod/upf-free5gc-upf-iupf1-6cb84757cb-zlmpz     1/1     Running            0             2m6s    10.42.0.34   oam-node1   <none>           <none>
+default       pod/upf-free5gc-upf-psaupf1-8895f77f8-xlqgw    1/1     Running            0             2m6s    10.42.0.35   oam-node1   <none>           <none>
+default       pod/upf-free5gc-upf-psaupf2-5864c57886-df7pp   1/1     Running            0             2m6s    10.42.0.36   oam-node1   <none>           <none>
+kube-system   pod/coredns-577d995dff-btjvw                   1/1     Running            4 (15d ago)   16d     10.42.0.18   oam-node1   <none>           <none>
+kube-system   pod/helm-install-gateway-api-crd-4mt4j         0/1     Completed          0             16d     <none>       oam-node1   <none>           <none>
+kube-system   pod/local-path-provisioner-56c6584955-jq2lt    1/1     Running            4 (15d ago)   16d     10.42.0.19   oam-node1   <none>           <none>
+kube-system   pod/metrics-server-778c4649b4-kx4tr            1/1     Running            4 (15d ago)   16d     10.42.0.17   oam-node1   <none>           <none>
+
+NAMESPACE     NAME                                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE     SELECTOR
+default       service/amf-free5gc-amf-amf-n2            ClusterIP   10.43.125.32    <none>        38412/SCTP               2m12s   nf=amf,project=free5gc
+default       service/amf-free5gc-amf-service           ClusterIP   10.43.205.182   <none>        8080/TCP                 2m12s   app.kubernetes.io/instance=amf,app.kubernetes.io/name=free5gc-amf,nf=amf,project=free5gc
+default       service/gnb-service                       ClusterIP   10.43.99.61     <none>        4997/UDP                 11m     app=ueransim,component=gnb
+default       service/kubernetes                        ClusterIP   10.43.0.1       <none>        443/TCP                  16d     <none>
+default       service/mongodb                           ClusterIP   10.43.210.192   <none>        27017/TCP                2m19s   app.kubernetes.io/component=mongodb,app.kubernetes.io/instance=nrf,app.kubernetes.io/name=mongodb
+default       service/nrf-nnrf                          ClusterIP   10.43.181.90    <none>        8000/TCP                 2m19s   app.kubernetes.io/instance=nrf,app.kubernetes.io/name=free5gc-nrf,nf=nrf,project=free5gc
+default       service/upf-free5gc-upf-iupf1-service     ClusterIP   None            <none>        8805/UDP                 2m6s    app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=iupf1,project=free5gc
+default       service/upf-free5gc-upf-psaupf1-service   ClusterIP   None            <none>        8805/UDP                 2m6s    app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,project=free5gc
+default       service/upf-free5gc-upf-psaupf2-service   ClusterIP   None            <none>        8805/UDP                 2m6s    app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,project=free5gc
+kube-system   service/kube-dns                          ClusterIP   10.43.0.10      <none>        53/UDP,53/TCP,9153/TCP   16d     k8s-app=kube-dns
+kube-system   service/metrics-server                    ClusterIP   10.43.14.53     <none>        443/TCP                  16d     k8s-app=metrics-server
+
+NAMESPACE     NAME                                      READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS               IMAGES                                    SELECTOR
+default       deployment.apps/amf-free5gc-amf-amf       0/1     1            0           2m12s   amf                      free5gc/amf:v4.3.0                        app.kubernetes.io/instance=amf,app.kubernetes.io/name=free5gc-amf,nf=amf,project=free5gc
+default       deployment.apps/gnb-ueransim-gnb          0/1     1            0           11m     gnb                      free5gc/ueransim:v4.0.1                   app=ueransim,app.kubernetes.io/instance=gnb,app.kubernetes.io/name=ueransim,component=gnb
+default       deployment.apps/gnb-ueransim-ue           1/1     1            1           11m     ue                       free5gc/ueransim:v4.0.1                   app=ueransim,app.kubernetes.io/instance=gnb,app.kubernetes.io/name=ueransim,component=ue
+default       deployment.apps/nrf-free5gc-nrf-nrf       0/1     1            0           2m19s   nrf                      free5gc/nrf:v4.3.0                        app.kubernetes.io/instance=nrf,app.kubernetes.io/name=free5gc-nrf,nf=nrf,project=free5gc
+default       deployment.apps/upf-free5gc-upf-iupf1     1/1     1            1           2m6s    iupf1                    free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=iupf1,project=free5gc
+default       deployment.apps/upf-free5gc-upf-psaupf1   1/1     1            1           2m6s    psaupf1                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,project=free5gc
+default       deployment.apps/upf-free5gc-upf-psaupf2   1/1     1            1           2m6s    psaupf2                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,project=free5gc
+kube-system   deployment.apps/coredns                   1/1     1            1           16d     coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns
+kube-system   deployment.apps/local-path-provisioner    1/1     1            1           16d     local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner
+kube-system   deployment.apps/metrics-server            1/1     1            1           16d     metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server
+
+NAMESPACE     NAME                                                 DESIRED   CURRENT   READY   AGE     CONTAINERS               IMAGES                                    SELECTOR
+default       replicaset.apps/amf-free5gc-amf-amf-5948495f7        1         1         0       2m12s   amf                      free5gc/amf:v4.3.0                        app.kubernetes.io/instance=amf,app.kubernetes.io/name=free5gc-amf,nf=amf,pod-template-hash=5948495f7,project=free5gc
+default       replicaset.apps/gnb-ueransim-gnb-68b9fb9846          1         1         0       11m     gnb                      free5gc/ueransim:v4.0.1                   app=ueransim,app.kubernetes.io/instance=gnb,app.kubernetes.io/name=ueransim,component=gnb,pod-template-hash=68b9fb9846
+default       replicaset.apps/gnb-ueransim-ue-5d884cfb74           1         1         1       11m     ue                       free5gc/ueransim:v4.0.1                   app=ueransim,app.kubernetes.io/instance=gnb,app.kubernetes.io/name=ueransim,component=ue,pod-template-hash=5d884cfb74
+default       replicaset.apps/nrf-free5gc-nrf-nrf-5cbb4b9c46       1         1         0       2m19s   nrf                      free5gc/nrf:v4.3.0                        app.kubernetes.io/instance=nrf,app.kubernetes.io/name=free5gc-nrf,nf=nrf,pod-template-hash=5cbb4b9c46,project=free5gc
+default       replicaset.apps/upf-free5gc-upf-iupf1-6cb84757cb     1         1         1       2m6s    iupf1                    free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=iupf1,pod-template-hash=6cb84757cb,project=free5gc
+default       replicaset.apps/upf-free5gc-upf-psaupf1-8895f77f8    1         1         1       2m6s    psaupf1                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf1,pod-template-hash=8895f77f8,project=free5gc
+default       replicaset.apps/upf-free5gc-upf-psaupf2-5864c57886   1         1         1       2m6s    psaupf2                  free5gc/upf:v4.3.0                        app.kubernetes.io/instance=upf,app.kubernetes.io/name=free5gc-upf,nf=psaupf2,pod-template-hash=5864c57886,project=free5gc
+kube-system   replicaset.apps/coredns-577d995dff                   1         1         1       16d     coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns,pod-template-hash=577d995dff
+kube-system   replicaset.apps/local-path-provisioner-56c6584955    1         1         1       16d     local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner,pod-template-hash=56c6584955
+kube-system   replicaset.apps/metrics-server-778c4649b4            1         1         1       16d     metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server,pod-template-hash=778c4649b4
+
+NAMESPACE   NAME                       READY   AGE     CONTAINERS   IMAGES
+default     statefulset.apps/mongodb   0/1     2m19s   mongodb      docker.io/bitnami/mongodb:7.0.9-debian-12-r4
+
+NAMESPACE     NAME                                     STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                                       SELECTOR
+kube-system   job.batch/helm-install-gateway-api-crd   Complete   1/1           17s        16d   helm         rancher/klipper-helm:v0.13.3-build20261021   batch.kubernetes.io/controller-uid=68aa2809-ac45-469f-9ee1-6036d1389cf7
+
+default           amf-free5gc-amf-configmap                              1     2m12s
+default           gnb-configmap                                          2     11m
+default           kube-root-ca.crt                                       1     16d
+default           mongodb-common-scripts                                 3     2m19s
+default           nrf-free5gc-nrf-configmap                              1     2m19s
+default           ue-configmap                                           2     11m
+default           upf-free5gc-upf-iupf1-configmap                        2     2m6s
+default           upf-free5gc-upf-psaupf1-configmap                      2     2m6s
+default           upf-free5gc-upf-psaupf2-configmap                      2     2m6s

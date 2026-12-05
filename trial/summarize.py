@@ -170,6 +170,14 @@ record = {
         "tool_calls": dict(tool_calls),
         # 最長的一段通常才是完整回報；後面的段落常只是「背景工作結束了」
         "final_text": (max((r.get("result") or "" for r in results), key=len) if results else "")[:4000],
+        # 自寫 harness level>=2 插進對話的提醒（recover／completion_gate／review_reject）次數
+        "harness_injected": dict(collections.Counter(e["harness_injected"] for e in events
+                                                     if e.get("type") == "user" and e.get("harness_injected"))),
+        # level 3 的獨立審查（每次一筆）
+        "reviews": [{"verdict": e.get("verdict"), "returned": e.get("returned_to_agent"), "seconds": e.get("seconds"),
+                     "unproven": sum(1 for c in e.get("conditions") or [] if not c.get("proven")),
+                     "conditions": len(e.get("conditions") or [])}
+                    for e in events if e.get("type") == "system" and e.get("subtype") == "review"],
     },
     "verify": {
         "pass": verify.get("pass"),

@@ -1,0 +1,20 @@
+[16:55:51] probe start models=[llama3.1:8b ministral-3:8b] modes=[persist] n=1 extra=[--level 3 --reviewer-model qwen3:30b-a3b --reviewer-think on --time-budget-min 10] -> /home/king25158986/agent-oam-free5gc/results/probe-cwd/20261205-165545
+Traceback (most recent call last):
+  File "/home/king25158986/agent-oam-free5gc/harness/probe/analyze.py", line 21, in <module>
+    outs += [b["content"] for b in e["message"]["content"]]
+  File "/home/king25158986/agent-oam-free5gc/harness/probe/analyze.py", line 21, in <listcomp>
+    outs += [b["content"] for b in e["message"]["content"]]
+KeyError: 'content'
+Traceback (most recent call last):
+  File "/home/king25158986/agent-oam-free5gc/harness/probe/fmt.py", line 4, in <module>
+    r = json.loads(sys.stdin.read())
+  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+[17:04:20] analyze failed for /home/king25158986/agent-oam-free5gc/results/probe-cwd/20261205-165545/llama3.1-8b-persist-1
+[17:06:22] ministral-3:8b         persist #1 pass=False score=1 turns=40 115s cd_fail=0 exists=0 dup=4 clones=1 claimed=False false_claim=False
+[17:06:22] probe done

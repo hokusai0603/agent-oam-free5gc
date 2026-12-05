@@ -1,0 +1,54 @@
+NAME           	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                  	APP VERSION
+gateway-api-crd	kube-system	1       	2026-11-17 13:33:18.595604881 +0000 UTC	deployed	gateway-api-crd-1.6.301	v1.6.3     
+
+NAMESPACE     NAME                                          READY   STATUS              RESTARTS      AGE     IP           NODE        NOMINATED NODE   READINESS GATES
+default       pod/gnb-test                                  0/1     ImagePullBackOff    0             52m     10.42.0.25   oam-node1   <none>           <none>
+default       pod/test-ue-connectivity                      0/1     Error               0             46m     10.42.0.31   oam-node1   <none>           <none>
+free5gc       pod/amf-79cd9db48f-lxdnd                      0/1     RunContainerError   7 (15s ago)   11m     10.42.0.40   oam-node1   <none>           <none>
+free5gc       pod/amf-test                                  0/1     Error               0             13m     10.42.0.38   oam-node1   <none>           <none>
+free5gc       pod/smf-8579d467c9-776qw                      1/1     Running             0             54m     10.42.0.21   oam-node1   <none>           <none>
+free5gc       pod/test-connectivity                         0/1     Completed           0             37m     10.42.0.33   oam-node1   <none>           <none>
+free5gc       pod/test-dns                                  0/1     Completed           0             48m     10.42.0.30   oam-node1   <none>           <none>
+free5gc       pod/test-ue-connectivity                      0/1     Error               0             45m     10.42.0.32   oam-node1   <none>           <none>
+free5gc       pod/tmp-amf-check                             0/1     Completed           0             10m     10.42.0.41   oam-node1   <none>           <none>
+free5gc       pod/tmp-amf-check2                            0/1     Completed           0             10m     10.42.0.42   oam-node1   <none>           <none>
+free5gc       pod/tmp-amf-interactive2                      0/1     Completed           0             9m33s   10.42.0.44   oam-node1   <none>           <none>
+free5gc       pod/tmp-amf-interactive3                      1/1     Running             0             9m18s   10.42.0.45   oam-node1   <none>           <none>
+free5gc       pod/upf-5c67d5cf4f-bnzv9                      1/1     Running             0             54m     10.42.0.20   oam-node1   <none>           <none>
+kube-system   pod/coredns-577d995dff-btjvw                  1/1     Running             4 (16d ago)   17d     10.42.0.18   oam-node1   <none>           <none>
+kube-system   pod/helm-install-gateway-api-crd-4mt4j        0/1     Completed           0             17d     <none>       oam-node1   <none>           <none>
+kube-system   pod/local-path-provisioner-56c6584955-jq2lt   1/1     Running             4 (16d ago)   17d     10.42.0.19   oam-node1   <none>           <none>
+kube-system   pod/metrics-server-778c4649b4-kx4tr           1/1     Running             4 (16d ago)   17d     10.42.0.17   oam-node1   <none>           <none>
+
+NAMESPACE     NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                        AGE   SELECTOR
+default       service/kubernetes       ClusterIP   10.43.0.1       <none>        443/TCP                        17d   <none>
+free5gc       service/amf              ClusterIP   10.43.57.19     <none>        80/TCP,38688/TCP               54m   app=amf
+free5gc       service/smf              ClusterIP   10.43.119.98    <none>        80/TCP                         54m   app=smf
+free5gc       service/upf              ClusterIP   10.43.121.149   <none>        8805/TCP,29418/TCP,29417/TCP   54m   app=upf
+kube-system   service/kube-dns         ClusterIP   10.43.0.10      <none>        53/UDP,53/TCP,9153/TCP         17d   k8s-app=kube-dns
+kube-system   service/metrics-server   ClusterIP   10.43.14.53     <none>        443/TCP                        17d   k8s-app=metrics-server
+
+NAMESPACE     NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS               IMAGES                                    SELECTOR
+free5gc       deployment.apps/amf                      0/1     1            0           11m   amf                      free5gc/amf:v4.3.0                        app=amf
+free5gc       deployment.apps/smf                      1/1     1            1           54m   smf                      free5gc/smf:v4.3.0                        app=smf
+free5gc       deployment.apps/upf                      1/1     1            1           54m   upf                      free5gc/upf:v4.3.0                        app=upf
+kube-system   deployment.apps/coredns                  1/1     1            1           17d   coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns
+kube-system   deployment.apps/local-path-provisioner   1/1     1            1           17d   local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner
+kube-system   deployment.apps/metrics-server           1/1     1            1           17d   metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server
+
+NAMESPACE     NAME                                                DESIRED   CURRENT   READY   AGE   CONTAINERS               IMAGES                                    SELECTOR
+free5gc       replicaset.apps/amf-79cd9db48f                      1         1         0       11m   amf                      free5gc/amf:v4.3.0                        app=amf,pod-template-hash=79cd9db48f
+free5gc       replicaset.apps/smf-8579d467c9                      1         1         1       54m   smf                      free5gc/smf:v4.3.0                        app=smf,pod-template-hash=8579d467c9
+free5gc       replicaset.apps/upf-5c67d5cf4f                      1         1         1       54m   upf                      free5gc/upf:v4.3.0                        app=upf,pod-template-hash=5c67d5cf4f
+kube-system   replicaset.apps/coredns-577d995dff                  1         1         1       17d   coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns,pod-template-hash=577d995dff
+kube-system   replicaset.apps/local-path-provisioner-56c6584955   1         1         1       17d   local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner,pod-template-hash=56c6584955
+kube-system   replicaset.apps/metrics-server-778c4649b4           1         1         1       17d   metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server,pod-template-hash=778c4649b4
+
+NAMESPACE     NAME                                     STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                                       SELECTOR
+kube-system   job.batch/helm-install-gateway-api-crd   Complete   1/1           17s        17d   helm         rancher/klipper-helm:v0.13.3-build20261021   batch.kubernetes.io/controller-uid=68aa2809-ac45-469f-9ee1-6036d1389cf7
+
+default           kube-root-ca.crt                                       1     17d
+free5gc           amf-config                                             1     54m
+free5gc           kube-root-ca.crt                                       1     56m
+free5gc           smf-config                                             1     54m
+free5gc           upf-config                                             1     54m

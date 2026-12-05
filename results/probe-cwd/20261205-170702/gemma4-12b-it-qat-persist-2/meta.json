@@ -1,0 +1,1 @@
+{"model":"gemma4:12b-it-qat","cwd_mode":"persist","rep":2,"think":"on","extra":"--level 3 --reviewer-model qwen3:30b-a3b --reviewer-think on --time-budget-min 10"}

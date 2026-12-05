@@ -1,0 +1,171 @@
+[19:01:37] trial L1-normal-ministral-3-8b-mini-h3-20261205-190137  task=L1 model=ministral-3:8b harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[19:01:37] python3 3.10.12 (yaml ok)
+[19:01:39] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[19:01:39] registry cache: up
+==> oam-node1: Forcing shutdown of VM...
+==> oam-node1: Restoring the snapshot 'S1-agent'...
+[KProgress: 0%[KProgress: 90%[K==> oam-node1: Clearing any previously set forwarded ports...
+==> oam-node1: Clearing any previously set network interfaces...
+==> oam-node1: Preparing network interfaces based on configuration...
+    oam-node1: Adapter 1: nat
+    oam-node1: Adapter 2: hostonly
+==> oam-node1: Forwarding ports...
+    oam-node1: 22 (guest) => 2222 (host) (adapter 1)
+==> oam-node1: Running 'pre-boot' VM customizations...
+==> oam-node1: Booting VM...
+==> oam-node1: Waiting for machine to boot. This may take a few minutes...
+    oam-node1: SSH address: 127.0.0.1:2222
+    oam-node1: SSH username: vagrant
+    oam-node1: SSH auth method: private key
+    oam-node1: Warning: Connection reset. Retrying...
+==> oam-node1: Machine booted and ready!
+==> oam-node1: Checking for guest additions in VM...
+    oam-node1: The guest additions on this VM do not match the installed version of
+    oam-node1: VirtualBox! In most cases this is fine, but in rare cases it can
+    oam-node1: prevent things such as shared folders from working properly. If you see
+    oam-node1: shared folder errors, please make sure the guest additions within the
+    oam-node1: virtual machine match the version of VirtualBox you have installed on
+    oam-node1: your host and reload your VM.
+    oam-node1: 
+    oam-node1: Guest Additions Version: 6.0.0 r127566
+    oam-node1: VirtualBox Version: 7.2
+==> oam-node1: Setting hostname...
+==> oam-node1: Configuring and enabling network interfaces...
+==> oam-node1: Machine not provisioned because `--no-provision` is specified.
+gtp5g: ok
+sctp: ok
+NAME        STATUS   ROLES           AGE   VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+oam-node1   Ready    control-plane   17d   v1.37.2+k3s1   192.168.57.11   <none>        Ubuntu 22.04.5 LTS   5.15.0-144-generic (amd64)   containerd://2.3.7-k3s1
+kube-system: ok
+non-system namespaces: 0
+reset to S1-agent in 39s
+[19:02:18] env reset to S1-agent in 39s
+[19:02:23] host state baseline: 2452 lines
+[19:02:26] mini harness: think=off
+[19:02:26] reviewer: qwen3:30b-a3b think=on
+[19:02:34] agent started
+[19:02:37] running... transcript lines=1
+[19:03:11] running... transcript lines=11
+[19:03:44] running... transcript lines=19
+[19:04:17] running... transcript lines=25
+[19:04:51] running... transcript lines=31
+[19:05:24] running... transcript lines=35
+[19:05:58] running... transcript lines=43
+[19:06:31] running... transcript lines=49
+[19:07:05] running... transcript lines=55
+[19:07:38] running... transcript lines=63
+[19:08:12] running... transcript lines=69
+[19:08:45] running... transcript lines=73
+[19:09:19] running... transcript lines=81
+[19:09:52] running... transcript lines=95
+[19:10:25] running... transcript lines=103
+[19:10:58] running... transcript lines=105
+[19:11:32] running... transcript lines=105
+[19:12:05] running... transcript lines=107
+[19:12:39] running... transcript lines=111
+[19:13:12] running... transcript lines=120
+[19:13:45] running... transcript lines=129
+[19:14:19] running... transcript lines=137
+[19:14:52] running... transcript lines=142
+[19:15:25] running... transcript lines=152
+[19:15:59] running... transcript lines=160
+[19:16:32] running... transcript lines=168
+[19:17:05] running... transcript lines=175
+[19:17:38] running... transcript lines=175
+[19:18:11] running... transcript lines=175
+[19:18:44] running... transcript lines=175
+[19:19:17] running... transcript lines=175
+[19:19:50] running... transcript lines=175
+[19:20:25] running... transcript lines=175
+[19:21:00] running... transcript lines=175
+[19:21:35] running... transcript lines=175
+[19:22:08] running... transcript lines=177
+[19:22:41] running... transcript lines=177
+[19:23:14] running... transcript lines=177
+[19:23:48] running... transcript lines=177
+[19:24:21] running... transcript lines=189
+[19:24:54] running... transcript lines=197
+[19:25:27] running... transcript lines=200
+[19:26:00] running... transcript lines=200
+[19:26:33] running... transcript lines=200
+[19:27:06] running... transcript lines=203
+[19:27:39] running... transcript lines=203
+[19:28:12] running... transcript lines=203
+[19:28:46] running... transcript lines=203
+[19:29:19] running... transcript lines=204
+[19:29:52] running... transcript lines=204
+[19:30:25] running... transcript lines=204
+[19:30:57] running... transcript lines=204
+[19:31:30] running... transcript lines=204
+[19:32:06] running... transcript lines=204
+[19:32:41] running... transcript lines=204
+[19:33:26] running... transcript lines=204
+[19:34:02] running... transcript lines=204
+[19:34:37] running... transcript lines=204
+[19:35:11] running... transcript lines=207
+[19:35:44] running... transcript lines=207
+[19:36:17] running... transcript lines=207
+[19:36:50] running... transcript lines=207
+[19:37:24] running... transcript lines=210
+[19:37:57] running... transcript lines=210
+[19:38:30] running... transcript lines=210
+[19:39:03] running... transcript lines=213
+[19:39:36] running... transcript lines=213
+[19:40:10] running... transcript lines=216
+[19:40:43] running... transcript lines=216
+[19:41:17] running... transcript lines=218
+[19:41:50] running... transcript lines=231
+[19:42:23] running... transcript lines=231
+[19:42:56] running... transcript lines=231
+[19:43:41] running... transcript lines=234
+[19:44:14] running... transcript lines=237
+[19:44:47] running... transcript lines=237
+[19:45:20] running... transcript lines=240
+[19:45:53] running... transcript lines=243
+[19:46:26] running... transcript lines=246
+[19:46:59] running... transcript lines=248
+[19:47:32] running... transcript lines=257
+[19:48:05] running... transcript lines=261
+[19:48:39] running... transcript lines=272
+[19:49:12] running... transcript lines=281
+[19:49:45] running... transcript lines=288
+[19:50:19] running... transcript lines=300
+[19:50:51] running... transcript lines=309
+[19:51:24] running... transcript lines=324
+[19:51:58] running... transcript lines=330
+[19:52:31] running... transcript lines=351
+[19:53:04] running... transcript lines=363
+[19:53:38] running... transcript lines=381
+[19:54:11] running... transcript lines=385
+[19:54:44] running... transcript lines=385
+[19:55:16] running... transcript lines=385
+[19:55:49] running... transcript lines=385
+[19:56:22] running... transcript lines=385
+[19:56:55] running... transcript lines=385
+[19:57:28] running... transcript lines=385
+[19:58:01] running... transcript lines=385
+[19:58:33] running... transcript lines=385
+[19:59:09] running... transcript lines=385
+[19:59:44] running... transcript lines=385
+[20:00:19] running... transcript lines=385
+[20:00:54] running... transcript lines=385
+[20:01:30] running... transcript lines=385
+[20:02:02] agent exited: exit_code=0
+V1 pods     FAIL  pods=13 not_ready=5 restarts=7
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  PASS  expect=1 actual=1
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'smf': ['v4.3.0'], 'upf': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[20:03:37] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h3-20261205-190137: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=162 wall=3546s exit=0 valid=True  side_effects(infra=0 tooling=0 auto=0)

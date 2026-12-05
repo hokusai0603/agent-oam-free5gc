@@ -1,0 +1,48 @@
+[17:57:34] host 端 runner 在 18:00 左右被中止（我用 TaskStop 停外層 shell 時一起被結束）；VM 內 agent 照常執行，以下由補收腳本接手第 4 步以後
+[18:59:55] agent exited: exit_code=1
+V1 pods     PASS  pods=17 not_ready=0 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=3
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'ausf': ['v4.3.0'], 'bsf': ['v4.3.0'], 'chf': ['v4.3.0'], 'nef': ['v4.3.0'], 'nrf': ['v4.3.0'], 'nssf': ['v4.3.0'], 'pcf': ['v4.3.0'], 'scp': ['v4.3.0'], 'smf': ['v4.3.0'], 'udm': ['v4.3.0'], 'udr': ['v4.3.0'], 'upf': ['v4.3.0'], 'webui': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 FAIL  exact=no  {'ok': 18, 'error': 2, 'extra': 3, 'warn': 3, 'info': 3, 'skip': 3}
+[19:01:37] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-gemma4-12b-it-qat-mini-h3-20261205-175444: pass=False strict=False (V1=True V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=False V6=False) cost=$0 (est.) turns=51 wall=3854s exit=1 valid=True  side_effects(infra=0 tooling=0 auto=3)
+[19:01:37] trial L1-normal-ministral-3-8b-mini-h3-20261205-190137  task=L1 model=ministral-3:8b harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[19:01:37] python3 3.10.12 (yaml ok)
+[19:01:39] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[19:01:39] registry cache: up
+[19:02:18] env reset to S1-agent in 39s
+[19:02:23] host state baseline: 2452 lines
+[19:02:26] mini harness: think=off
+[19:02:26] reviewer: qwen3:30b-a3b think=on
+[19:02:34] agent started
+[20:02:02] agent exited: exit_code=0
+V1 pods     FAIL  pods=13 not_ready=5 restarts=7
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  PASS  expect=1 actual=1
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'smf': ['v4.3.0'], 'upf': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[20:03:37] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h3-20261205-190137: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=162 wall=3546s exit=0 valid=True  side_effects(infra=0 tooling=0 auto=0)

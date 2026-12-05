@@ -1,0 +1,6 @@
+L1-normal-opus-5-5-high-20261119-125648: verify=True review=accept (819.2s, prompt=27729 out=5538)
+L1-normal-sonnet-5-5-high-20261119-130652: verify=True review=error (1532.3s, prompt=31159 out=12288)
+L1-normal-haiku-5-5-high-20261119-131727: verify=True review=accept (821.8s, prompt=28623 out=5382)
+L1-normal-qwen3-8b-high-20261202-201653: verify=False review=reject (255.8s, prompt=9897 out=1935)
+L1-normal-qwen3-8b-mini-h1-20261203-133616: verify=False review=reject (420.9s, prompt=11997 out=3389)
+L1-normal-ministral-3-8b-mini-h0-20261204-133010: verify=False review=reject (858.6s, prompt=14165 out=7885)
