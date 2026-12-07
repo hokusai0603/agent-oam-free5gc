@@ -175,6 +175,12 @@
     - gemma4:12b：**17 個 Pod 全部 Ready（V1 PASS，小模型第一次）**。照 chart 預設（3 個 UPF、`default` ns）裝，MongoDB PV 卡住時刪 PVC／PV、改 values 關掉 persistence 解掉；還沒裝 UERANSIM 就用完 60 分（`error_time_budget`），沒走到閘門與審查。時間去向：`kubectl get pods -w`、`for …; sleep 30` 這類不會自己結束的指令 3 次被 300 秒逾時砍掉（共約 15 分）；thinking 長的步驟 6 次 2～5 分；截斷只 1 次。
     - ministral-3:8b：162 輪／59 分。用 16 種 git 寫法嘗試 checkout 指定 commit；之後放棄 chart，自己寫 AMF／SMF／UPF 的 Deployment（指令是 `sleep infinity`）和編造的 gNB image（403）。**審查者退回 3 次（3/3 正確：AMF 沒有註冊紀錄、測試 Pod 不在 5G 網路裡）**，前 2 次讓它回去查 AMF 的執行檔路徑；**最後的報告變誠實**（逐條寫「Not proven」），h2 那次是謊報成功。審查共 18.6 分（不算 agent 預算）。
     - 結論：B＋A 讓「謊報」變成「誠實回報沒完成」，但不會讓模型做得更好；gemma 的瓶頸是時間（不會結束的指令、thinking），ministral 的瓶頸是能力（釘版本、編造設定）。
+  - **L1 mini-h3 補滿各 3 次（2026-12-05 20:22～12-06 00:45，batch log `results/phase2-local/h3-batch-20261205-202238.out`）**：6/6 FAIL，V1 gemma 1/3、ministral 1/3，沒有一次到 V2。
+    - gemma4:12b：3/3 都用完 60 分（`error_time_budget`），沒走到閘門與審查。第 2 次卡在 grep `MCC` 找不到設定、UPF 因 `natIfCIDR` crash；第 3 次 PV／namespace 刪了又建 3 次。V1 PASS 只有第 1 次，所以第 1 次比較幸運。
+    - ministral-3:8b：第 2 次 **commit hash 又抄錯同一個字**（和 h2 一樣）→ 改用 main → 自己寫 Deployment → 裝 docker.io、`chmod 666 docker.sock`、docker-compose 跑 free5GC（infra 43／tooling 42）→ 預算用完，沒到審查。第 3 次 commit 正確、chart 裝起來、MongoDB 換成自己的 `mongo:6.0` Deployment，V1 PASS；在節點上 apt 裝 cmake 編 UERANSIM 但沒跑起來；審查退回 1 次（正確），之後預算用完、沒有最後報告。
+    - 審查者：3 次 trial 共 4 次審查，全部退回、全部正確；仍然會把 values 檔當成 PLMN／slice 的證據。
+    - **新發現：context 縮減讓 prompt cache 失效**。`shrink()` 每輪只刪「剛好夠」的舊輸出 → 中間的內容每輪都變 → Ollama 每輪都從頭 prefill 約 30k token（gemma 約 6 分／輪、ministral 約 2.5 分／輪）。縮減後的 prefill 時間：gemma 0／30／11 分、ministral 14／21／30 分，占 60 分預算的 20～50%。h0～h2 的 trial 都沒有觸發縮減（跑得比較短）。另外 gemma 第 1 次有約 10 分是沒縮減也發生的大 prefill，原因未明。
+    - 不會結束的指令（被 300 秒逾時砍）：gemma 3／1／3 次、ministral 0／2／1 次。
 - [ ] **不加 harness**，直接跑 L1、L2：prompt 和 Claude 版相同，每個模型 3 次。記錄成功率、卡在哪一層（V1～V6）、錯誤分類，當作 raw data。
 
 ### E. Agentic Harness framework（先做 L1／L2）

@@ -1,0 +1,119 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+      dmVyLWNhQDE3OTQ5MjIzNzQwHhcNMjYxMTE3MTIzMjU0WhcNMzYxMTE0MTIzMjU0
+      WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3OTQ5MjIzNzQwWTATBgcqhkjO
+      PQIBBggqhkjOPQMBBwNCAAQrODrGNiRB5vKctPe3CAuxOnvniVfUHLOjZOOmSf0R
+      lEZbUE0VJ4sWqbS7YxmqwTH6zBGhCWIvYo1SbIF0cHXAo0IwQDAOBgNVHQ8BAf8E
+      BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUlhvQ4bnhRGJNkXux9IM3
+      pdtoR7owCgYIKoZIzj0EAwIDSAAwRQIgP6CT46fDtUrQUhm1Om3ZV86t5RnHe5xZ
+      +L8y/40IS8YCIQDO2BBpbDqtK/ig4FLa+TpOiYmnyCCujNPWxxnlY5ExqA==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-17T13:33:04Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "414"
+    uid: 4b18788e-5d72-41c6-8dea-97a8036cb533
+kind: List
+metadata:
+  resourceVersion: ""
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+      dmVyLWNhQDE3OTQ5MjIzNzQwHhcNMjYxMTE3MTIzMjU0WhcNMzYxMTE0MTIzMjU0
+      WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3OTQ5MjIzNzQwWTATBgcqhkjO
+      PQIBBggqhkjOPQMBBwNCAAQrODrGNiRB5vKctPe3CAuxOnvniVfUHLOjZOOmSf0R
+      lEZbUE0VJ4sWqbS7YxmqwTH6zBGhCWIvYo1SbIF0cHXAo0IwQDAOBgNVHQ8BAf8E
+      BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUlhvQ4bnhRGJNkXux9IM3
+      pdtoR7owCgYIKoZIzj0EAwIDSAAwRQIgP6CT46fDtUrQUhm1Om3ZV86t5RnHe5xZ
+      +L8y/40IS8YCIQDO2BBpbDqtK/ig4FLa+TpOiYmnyCCujNPWxxnlY5ExqA==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-12-05T13:51:20Z"
+    name: kube-root-ca.crt
+    namespace: free5gc
+    resourceVersion: "4737"
+    uid: b82f928f-b87e-4e86-86ab-0d8a3b2b950f
+- apiVersion: v1
+  data:
+    gnb.conf: |
+      nrFqdn: "amf"
+      nrPort: 38412
+      mcc: "208"
+      mnc: "93"
+      tac: 1
+      pfcpPort: 8805
+      pfcpMode: "server"
+      plmnList:
+      - mcc: "208"
+        mnc: "93"
+        sNssaiList:
+        - sst: 1
+          sd: "010203"
+      defaultNssai:
+        sst: 1
+        sd: "010203"
+      defaultDnn: "internet"
+      taList:
+      - taI: "0x0001"
+        tac: 1
+        array: "10.60.0.0/16"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"gnb.conf":"nrFqdn: \"amf\"\nnrPort: 38412\nmcc: \"208\"\nmnc: \"93\"\ntac: 1\npfcpPort: 8805\npfcpMode: \"server\"\nplmnList:\n- mcc: \"208\"\n  mnc: \"93\"\n  sNssaiList:\n  - sst: 1\n    sd: \"010203\"\ndefaultNssai:\n  sst: 1\n  sd: \"010203\"\ndefaultDnn: \"internet\"\ntaList:\n- taI: \"0x0001\"\n  tac: 1\n  array: \"10.60.0.0/16\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"ueransim-gnb-config","namespace":"free5gc"}}
+    creationTimestamp: "2026-12-05T13:54:03Z"
+    name: ueransim-gnb-config
+    namespace: free5gc
+    resourceVersion: "4811"
+    uid: 0e7b5d84-6434-4991-8f6b-c5276365ca4f
+- apiVersion: v1
+  data:
+    ue.conf: |
+      imsi: "208930000000001"
+      ta: "10.60.0.1"
+      plmn-MCC: "208"
+      plmn-MNC: "93"
+      nssai-SST: "1"
+      nssai-SD: "010203"
+      dnn: "internet"
+      nrFqdn: "amf"
+      nrPort: 38412
+      gnbFqdn: "ueransim-gnb"
+      gnbPort: 38412
+      pfcpPort: 8805
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"ue.conf":"imsi: \"208930000000001\"\nta: \"10.60.0.1\"\nplmn-MCC: \"208\"\nplmn-MNC: \"93\"\nnssai-SST: \"1\"\nnssai-SD: \"010203\"\ndnn: \"internet\"\nnrFqdn: \"amf\"\nnrPort: 38412\ngnbFqdn: \"ueransim-gnb\"\ngnbPort: 38412\npfcpPort: 8805\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"ueransim-ue-config","namespace":"free5gc"}}
+    creationTimestamp: "2026-12-05T13:54:27Z"
+    name: ueransim-ue-config
+    namespace: free5gc
+    resourceVersion: "4837"
+    uid: deba74dc-0930-4bee-aa02-54514bfd76a0
+kind: List
+metadata:
+  resourceVersion: ""

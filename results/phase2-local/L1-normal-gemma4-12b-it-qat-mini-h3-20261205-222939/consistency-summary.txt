@@ -1,0 +1,29 @@
+[ skip] found.gnb              找不到 gnb 的設定檔
+[ skip] found.ue               找不到 ue 的設定檔
+[  ok ] plmn                   AMF servedGuamiList = 208/93
+[  ok ] plmn                   AMF supportTaiList = 208/93
+[  ok ] plmn                   AMF plmnSupportList = 208/93
+[  ok ] plmn                   SMF plmnList = 208/93
+[extra] plmn                   AUSF plmnSupportList 除了 208/93 還有 ['123/45']
+[  ok ] plmn                   NRF DefaultPlmnId = 208/93
+[  ok ] plmn                   NSSF supportedPlmnList = 208/93
+[  ok ] plmn                   NSSF supportedNssaiInPlmnList = 208/93
+[ warn] plmn                   NSSF taList 沒有 208/93 的 TA（只有 ['466/92']）；L1 流程用不到，AMF 需要向 NSSF 查 slice 可用性時會查不到
+[ info] plmn.nssf_demo         NSSF amfSetList 有其他 PLMN 的範例資料 ['466/92']（chart template 內建）
+[extra] snssai.amf             AMF plmnSupportList 的 S-NSSAI 多了 ['1/112233']
+[  ok ] snssai.smf             SMF snssaiInfos 的 S-NSSAI = ['1/010203']
+[extra] snssai.nssf            NSSF supportedNssaiInPlmnList 的 S-NSSAI 多了 ['1/000003', '1/112233', '2/000001', '2/000002']
+[ warn] snssai.nssf_ta         NSSF taList 沒有 208/93 的 TA，所以也沒有 slice 資料
+[ info] snssai.nssf_nsi        NSSF nsiList 還有 ['1/-', '1/000001', '1/000002', '1/000003', '2/-', '2/000001']（chart template 內建的範例）
+[ warn] snssai.amf_without_smf AMF 宣告了 ['1/112233']，但 SMF 沒有服務這些 slice
+[  ok ] dnn.amf                AMF 的 supportDnnList = ['internet']
+[  ok ] dnn.smf                SMF snssaiInfos[1/010203] 的 DNN = ['internet']
+[  ok ] dnn.upf                UPF free5gc-test/free5gc-free5gc-upf-upf-configmap:upfcfg.yaml 的 dnnList = ['internet']
+[  ok ] pool.match             SMF pool = UPF cidr = ['10.60.0.0/16']
+[ info] upf.nat                UPF free5gc-test/free5gc-free5gc-upf-upf-configmap:upfcfg.yaml 用 natIfCIDR=192.168.0.0/16（是否對得到介面，要看執行時的 Pod IP）
+[  ok ] topo.smf_upf_count     SMF upNodes 有 1 個 UPF（['UPF']），規格 1
+[  ok ] topo.an_link           gNB（AN）直接連到的 UPF：['UPF']
+[ warn] dnai.single_upf        單一 UPF 但 SMF 設定帶 dnaiList [('UPF', ['mec'])]：subscriber 有 flow rule 或 slice 層級計費時，SMF 找不到 DNAI 為空的 UPF（參考答案坑 7）
+[  ok ] ref.nrf                所有 NF 的 nrfUri = http://nrf-nnrf:8000
+[ skip] subs                   沒有 subscriber 資料（舊 trial 沒有存 MongoDB），只能由 V2 間接確認
+V5 PASS  exact=no  {'ok': 15, 'error': 0, 'extra': 3, 'warn': 4, 'info': 3, 'skip': 3}

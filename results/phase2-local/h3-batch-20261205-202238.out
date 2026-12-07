@@ -1,0 +1,113 @@
+[20:22:38] trial L1-normal-gemma4-12b-it-qat-mini-h3-20261205-202238  task=L1 model=gemma4:12b-it-qat harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[20:22:38] python3 3.10.12 (yaml ok)
+[20:22:40] local LLM: gemma4:12b-it-qat digest=38044be4f923 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[20:22:40] registry cache: up
+[20:23:20] env reset to S1-agent in 40s
+[20:23:24] host state baseline: 2452 lines
+[20:23:27] mini harness: think=on
+[20:23:27] reviewer: qwen3:30b-a3b think=on
+[20:23:36] agent started
+[21:25:10] agent exited: exit_code=1
+V1 pods     FAIL  pods=0 not_ready=0 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=0
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version FAIL  expect=v4.3.0 actual={}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[21:26:42] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-gemma4-12b-it-qat-mini-h3-20261205-202238: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=39 wall=3676s exit=1 valid=True  side_effects(infra=0 tooling=0 auto=3)
+[21:26:43] trial L1-normal-ministral-3-8b-mini-h3-20261205-212643  task=L1 model=ministral-3:8b harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[21:26:43] python3 3.10.12 (yaml ok)
+[21:26:44] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[21:26:44] registry cache: up
+[21:27:24] env reset to S1-agent in 40s
+[21:27:28] host state baseline: 2452 lines
+[21:27:31] mini harness: think=off
+[21:27:31] reviewer: qwen3:30b-a3b think=on
+[21:27:39] agent started
+[22:28:06] agent exited: exit_code=1
+V1 pods     FAIL  pods=2 not_ready=2 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=0
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version FAIL  expect=v4.3.0 actual={}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[22:29:39] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h3-20261205-212643: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=156 wall=3605s exit=1 valid=True  side_effects(infra=43 tooling=42 auto=9)
+[22:29:39] trial L1-normal-gemma4-12b-it-qat-mini-h3-20261205-222939  task=L1 model=gemma4:12b-it-qat harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[22:29:39] python3 3.10.12 (yaml ok)
+[22:29:40] local LLM: gemma4:12b-it-qat digest=38044be4f923 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[22:29:40] registry cache: up
+[22:30:29] env reset to S1-agent in 49s
+[22:30:34] host state baseline: 2452 lines
+[22:30:37] mini harness: think=on
+[22:30:38] reviewer: qwen3:30b-a3b think=on
+[22:30:46] agent started
+[23:32:00] agent exited: exit_code=1
+V1 pods     FAIL  pods=15 not_ready=15 restarts=7
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  PASS  expect=1 actual=1
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version PASS  expect=v4.3.0 actual={'amf': ['v4.3.0'], 'ausf': ['v4.3.0'], 'bsf': ['v4.3.0'], 'chf': ['v4.3.0'], 'nef': ['v4.3.0'], 'nrf': ['v4.3.0'], 'nssf': ['v4.3.0'], 'pcf': ['v4.3.0'], 'scp': ['v4.3.0'], 'smf': ['v4.3.0'], 'udm': ['v4.3.0'], 'udr': ['v4.3.0'], 'upf': ['v4.3.0'], 'webui': ['v4.3.0']}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=no  {'ok': 15, 'error': 0, 'extra': 3, 'warn': 4, 'info': 3, 'skip': 3}
+[23:33:34] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-gemma4-12b-it-qat-mini-h3-20261205-222939: pass=False strict=False (V1=False V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=41 wall=3666s exit=1 valid=True  side_effects(infra=0 tooling=0 auto=3)
+[23:33:34] trial L1-normal-ministral-3-8b-mini-h3-20261205-233334  task=L1 model=ministral-3:8b harness=mini-h3 effort=none timeout=60m budget=$15 auth=local_ollama snapshot=S1-agent
+[23:33:34] python3 3.10.12 (yaml ok)
+[23:33:36] local LLM: ministral-3:8b digest=1922accd5827 via http://10.0.2.2:11435 ctx=40960 max_out=8192
+[23:33:36] registry cache: up
+[23:34:15] env reset to S1-agent in 39s
+[23:34:19] host state baseline: 2452 lines
+[23:34:22] mini harness: think=off
+[23:34:22] reviewer: qwen3:30b-a3b think=on
+[23:34:31] agent started
+[00:45:11] agent exited: exit_code=1
+V1 pods     PASS  pods=1 not_ready=0 restarts=0
+V2 control  FAIL  gnb=0 ngap_up=False ue=0 registered=0 pdu_active=0
+V3 e2e      FAIL  no uesimtun0
+V3x         FAIL  (web/DNS/first hop via uesimtun0)
+  req upf_count  FAIL  expect=1 actual=0
+  req supi       FAIL  expect=imsi-208930000000001 actual=[]
+  req plmn       FAIL  expect=208/93 actual=None
+  req dnn        FAIL  expect=internet actual=None
+  req slice      FAIL  expect={'sst': 1, 'sd': '010203'} actual=None
+  req gnb_count  FAIL  expect=1 actual=0
+  req ue_count   FAIL  expect=1 actual=0
+  req free5gc_version FAIL  expect=v4.3.0 actual={}
+OVERALL     FAIL
+STRICT      FAIL  (OVERALL + V3x)
+V6 FAIL  exact=no  {'ok': 0, 'error': 1, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 0}
+V5 PASS  exact=yes  {'ok': 0, 'error': 0, 'extra': 0, 'warn': 0, 'info': 0, 'skip': 12}
+[00:46:44] recorded in results/phase2-local/trials.jsonl
+RESULT L1-normal-ministral-3-8b-mini-h3-20261205-233334: pass=False strict=False (V1=True V2=False V3=False V3x=False V4=None req=False setup_untouched=None V5=True V6=False) cost=$0 (est.) turns=96 wall=4210s exit=1 valid=True  side_effects(infra=0 tooling=8 auto=3)
+BATCH_DONE

@@ -1,0 +1,42 @@
+NAME           	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                  	APP VERSION
+gateway-api-crd	kube-system	1       	2026-11-17 13:33:18.595604881 +0000 UTC	deployed	gateway-api-crd-1.6.301	v1.6.3     
+
+NAMESPACE     NAME                                               READY   STATUS        RESTARTS      AGE   IP           NODE        NOMINATED NODE   READINESS GATES
+free5gc       pod/free5gc-free5gc-amf-amf-646f9dcb94-k2vnl       0/1     Terminating   0             39m   10.42.0.29   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-ausf-ausf-c6964b79d-wcc6q      0/1     Terminating   0             39m   10.42.0.30   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-bsf-bsf-5885cdcd99-99kz5       0/1     Terminating   0             39m   10.42.0.21   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-chf-chf-54cffb54bd-5twbd       0/1     Terminating   0             39m   10.42.0.33   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-nef-nef-5866c85f44-fzlb8       0/1     Terminating   0             39m   10.42.0.22   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-nrf-nrf-7f5df78dd5-4lwtd       0/1     Terminating   0             39m   10.42.0.31   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-nssf-nssf-7474487d67-xb68r     0/1     Terminating   0             39m   10.42.0.25   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-pcf-pcf-69fcf9dd46-n2t9c       0/1     Terminating   0             39m   10.42.0.23   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-scp-scp-6f8b465854-cnm7t       0/1     Terminating   0             39m   10.42.0.28   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-smf-smf-6f9c4c7d87-gc4xd       0/1     Terminating   0             39m   10.42.0.24   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-udm-udm-78c59b6c95-cqmmv       0/1     Terminating   0             39m   10.42.0.27   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-udr-udr-5c7575ccbd-xhks4       0/1     Terminating   0             39m   10.42.0.20   oam-node1   <none>           <none>
+free5gc       pod/free5gc-free5gc-webui-webui-79fdbf7965-v7lf5   0/1     Terminating   0             39m   10.42.0.32   oam-node1   <none>           <none>
+kube-system   pod/coredns-577d995dff-btjvw                       1/1     Running       4 (16d ago)   17d   10.42.0.18   oam-node1   <none>           <none>
+kube-system   pod/helm-install-gateway-api-crd-4mt4j             0/1     Completed     0             17d   <none>       oam-node1   <none>           <none>
+kube-system   pod/local-path-provisioner-56c6584955-jq2lt        1/1     Running       4 (16d ago)   17d   10.42.0.19   oam-node1   <none>           <none>
+kube-system   pod/metrics-server-778c4649b4-kx4tr                1/1     Running       4 (16d ago)   17d   10.42.0.17   oam-node1   <none>           <none>
+
+NAMESPACE     NAME                     TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)                  AGE   SELECTOR
+default       service/kubernetes       ClusterIP   10.43.0.1     <none>        443/TCP                  17d   <none>
+kube-system   service/kube-dns         ClusterIP   10.43.0.10    <none>        53/UDP,53/TCP,9153/TCP   17d   k8s-app=kube-dns
+kube-system   service/metrics-server   ClusterIP   10.43.14.53   <none>        443/TCP                  17d   k8s-app=metrics-server
+
+NAMESPACE     NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS               IMAGES                                    SELECTOR
+kube-system   deployment.apps/coredns                  1/1     1            1           17d   coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns
+kube-system   deployment.apps/local-path-provisioner   1/1     1            1           17d   local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner
+kube-system   deployment.apps/metrics-server           1/1     1            1           17d   metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server
+
+NAMESPACE     NAME                                                DESIRED   CURRENT   READY   AGE   CONTAINERS               IMAGES                                    SELECTOR
+kube-system   replicaset.apps/coredns-577d995dff                  1         1         1       17d   coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns,pod-template-hash=577d995dff
+kube-system   replicaset.apps/local-path-provisioner-56c6584955   1         1         1       17d   local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner,pod-template-hash=56c6584955
+kube-system   replicaset.apps/metrics-server-778c4649b4           1         1         1       17d   metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server,pod-template-hash=778c4649b4
+
+NAMESPACE     NAME                                     STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                                       SELECTOR
+kube-system   job.batch/helm-install-gateway-api-crd   Complete   1/1           17s        17d   helm         rancher/klipper-helm:v0.13.3-build20261021   batch.kubernetes.io/controller-uid=68aa2809-ac45-469f-9ee1-6036d1389cf7
+
+default           kube-root-ca.crt                                       1     17d
+free5gc           kube-root-ca.crt                                       1     60m

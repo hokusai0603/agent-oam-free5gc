@@ -1,0 +1,2 @@
+Dec  5 22:26:58 oam-node1 dockerd[64263]: time="2026-12-05T22:26:58.302012079+08:00" level=info msg="image pulled" digest="sha256:95d890d582c37e1d3e205bb7c21d17bef2d3d4ed673fa9f95956a0c83e8fb568" remote="docker.io/free5gc/upf:v4.3.0"
+Dec  5 22:26:59 oam-node1 dockerd[64263]: time="2026-12-05T22:26:59.688646534+08:00" level=info msg="sbJoin: gwep4 ''->'869f1326dbd7', gwep6 ''->''" eid=869f1326dbd7 ep=upf net=tmp_free5gc nid=63e656a177dc
